@@ -1,0 +1,445 @@
+<!doctype html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CS2战力核实台</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Work+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ink-900:#0b0d13; --ink-800:#151824; --ink-750:#191d2b; --ink-700:#212536; --ink-600:#2c3145; --ink-500:#3a4059;
+  --parchment:#ece7d6; --parchment-dim:#a7a294; --parchment-faint:#726e63;
+  --gold:#b43cf0; --gold-bright:#d17dfa; --ember:#4f6bef; --ember-bright:#7b93ff;
+  --ok:#4f9d69; --danger:#b23a48; --info:#5b8fa8; --warn:#c98a27;
+  --radius:14px; --shadow:0 8px 28px rgba(0,0,0,0.45);
+  font-family:"Work Sans",sans-serif;
+}
+*{box-sizing:border-box;}
+html,body{margin:0;padding:0;}
+body{background:radial-gradient(circle at 20% -10%, #1c2032 0%, var(--ink-900) 55%);color:var(--parchment);min-height:100vh;-webkit-font-smoothing:antialiased;}
+#app{max-width:1240px;margin:0 auto;padding:28px 24px 70px;}
+h1,h2,h3{font-family:"Cinzel",serif;letter-spacing:0.02em;margin:0;}
+.mono{font-family:"JetBrains Mono",monospace;}
+button{font-family:"Work Sans",sans-serif;cursor:pointer;border:none;}
+a{color:var(--gold-bright);}
+
+.topbar{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:18px 24px;margin-bottom:24px;background:linear-gradient(180deg,var(--ink-750),var(--ink-800));border:1px solid var(--ink-600);border-radius:var(--radius);box-shadow:var(--shadow);flex-wrap:wrap;}
+.topbar .brand{display:flex;align-items:center;gap:14px;}
+.topbar .badge{width:44px;height:44px;border-radius:10px;background:linear-gradient(135deg,var(--gold),#5b1a8a);display:flex;align-items:center;justify-content:center;font-size:22px;flex-shrink:0;}
+.topbar h1{font-size:21px;}
+.topbar .sub{color:var(--parchment-dim);font-size:12.5px;margin-top:2px;}
+
+.panel{background:var(--ink-800);border:1px solid var(--ink-600);border-radius:var(--radius);padding:24px;box-shadow:var(--shadow);}
+.panel + .panel{margin-top:18px;}
+.panel h2{font-size:16px;color:var(--gold-bright);margin-bottom:6px;}
+.panel .hint{color:var(--parchment-dim);font-size:12.5px;margin-bottom:16px;line-height:1.6;}
+
+textarea{width:100%;padding:12px 14px;border-radius:9px;border:1px solid var(--ink-600);background:var(--ink-750);color:var(--parchment);font-size:13px;font-family:"JetBrains Mono",monospace;line-height:1.7;resize:vertical;min-height:140px;}
+textarea:focus{outline:none;border-color:var(--gold);box-shadow:0 0 0 3px rgba(180,60,240,0.15);}
+input[type=text]{width:100%;padding:11px 13px;border-radius:9px;border:1px solid var(--ink-600);background:var(--ink-750);color:var(--parchment);font-size:14px;font-family:inherit;}
+input:focus{outline:none;border-color:var(--gold);box-shadow:0 0 0 3px rgba(180,60,240,0.15);}
+
+.btn{padding:11px 22px;border-radius:9px;font-weight:600;font-size:14px;background:linear-gradient(135deg,var(--gold-bright),var(--gold));color:#1a0a2e;white-space:nowrap;}
+.btn:hover{filter:brightness(1.06);}
+.btn:disabled{opacity:0.5;cursor:not-allowed;}
+.btn-ghost{background:transparent;color:var(--parchment-dim);border:1px solid var(--ink-600);}
+.btn-ghost:hover{color:var(--parchment);border-color:var(--ink-500);}
+.btn-sm{padding:8px 16px;font-size:12.5px;border-radius:8px;}
+.actions-row{display:flex;gap:10px;margin-top:14px;flex-wrap:wrap;align-items:center;}
+
+.optkey{margin-top:14px;padding-top:14px;border-top:1px solid var(--ink-700);}
+.optkey label{display:block;font-size:11.5px;color:var(--parchment-faint);margin-bottom:6px;}
+
+.status-msg{padding:12px 15px;border-radius:10px;font-size:13px;margin-top:14px;}
+.status-msg.error{background:rgba(178,58,72,0.14);border:1px solid rgba(178,58,72,0.4);color:#e8b3ba;}
+.status-msg.info{background:rgba(91,143,168,0.1);border:1px solid rgba(91,143,168,0.3);color:var(--parchment-dim);}
+
+.progress-wrap{margin-top:16px;}
+.progress-track{height:8px;border-radius:4px;background:var(--ink-700);overflow:hidden;}
+.progress-fill{height:100%;background:linear-gradient(90deg,var(--gold),var(--gold-bright));transition:width .3s;}
+.progress-label{font-size:12px;color:var(--parchment-dim);margin-top:8px;font-family:"JetBrains Mono",monospace;}
+
+.summary-table{width:100%;border-collapse:collapse;font-size:13px;}
+.summary-table th,.summary-table td{padding:11px 12px;text-align:left;border-bottom:1px solid var(--ink-700);vertical-align:middle;}
+.summary-table th{color:var(--parchment-faint);font-weight:600;font-size:11px;text-transform:uppercase;letter-spacing:0.03em;}
+.summary-table tbody tr{cursor:pointer;transition:background .1s;}
+.summary-table tbody tr:hover{background:var(--ink-750);}
+.name-cell{font-weight:600;}
+.ban-flag{display:inline-block;margin-left:6px;padding:2px 7px;border-radius:6px;background:rgba(178,58,72,0.25);color:#e8b3ba;font-size:10px;font-weight:700;}
+.gap-flag{display:inline-flex;align-items:center;gap:5px;padding:3px 9px;border-radius:999px;font-size:11px;font-weight:700;}
+.gap-flag.ok{background:rgba(79,157,105,0.15);color:var(--ok);}
+.gap-flag.warn{background:rgba(201,138,39,0.15);color:var(--warn);}
+.gap-flag.danger{background:rgba(178,58,72,0.15);color:#e8b3ba;}
+.gap-flag.unknown{background:var(--ink-700);color:var(--parchment-faint);}
+.status-pill{font-size:11px;padding:3px 9px;border-radius:999px;background:var(--ink-700);color:var(--parchment-faint);}
+.status-pill.loading{color:var(--gold-bright);}
+.status-pill.error{color:#e8b3ba;}
+.expand-arrow{color:var(--parchment-faint);font-size:11px;}
+.subval{color:var(--parchment-faint);font-size:10.5px;}
+
+.detail-row td{background:var(--ink-750);padding:20px 22px;}
+.profile-head{display:flex;align-items:center;gap:16px;margin-bottom:18px;flex-wrap:wrap;}
+.profile-head .name{font-size:16px;font-weight:700;}
+.profile-head .id{font-size:11.5px;color:var(--parchment-faint);margin-top:2px;}
+.rank-badges{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px;}
+.rank-badge{display:inline-flex;align-items:center;gap:7px;padding:6px 13px;border-radius:999px;background:var(--ink-800);border:1px solid var(--gold);font-size:12.5px;font-weight:600;color:var(--gold-bright);}
+
+.stat-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:18px;}
+@media (max-width:700px){.stat-grid{grid-template-columns:repeat(2,1fr);}}
+.stat-card{background:var(--ink-800);border:1px solid var(--ink-600);border-radius:9px;padding:12px;text-align:center;}
+.stat-card .num{font-family:"JetBrains Mono",monospace;font-size:17px;font-weight:700;}
+.stat-card .lbl{font-size:10.5px;color:var(--parchment-faint);margin-top:3px;}
+
+.rating-bars{display:flex;flex-direction:column;gap:8px;margin-bottom:18px;}
+.rating-bar-row{display:grid;grid-template-columns:90px 1fr 42px;gap:10px;align-items:center;font-size:12px;}
+.rating-bar-track{height:8px;border-radius:4px;background:var(--ink-700);overflow:hidden;}
+.rating-bar-fill{height:100%;background:linear-gradient(90deg,var(--gold),var(--gold-bright));}
+
+.mini-table{width:100%;border-collapse:collapse;font-size:12px;}
+.mini-table th,.mini-table td{padding:6px 9px;text-align:left;border-bottom:1px solid var(--ink-700);}
+.mini-table th{color:var(--parchment-faint);font-weight:600;font-size:10.5px;text-transform:uppercase;}
+.mini-table td.win{color:var(--ok);font-weight:600;}
+.mini-table td.loss{color:var(--danger);font-weight:600;}
+.mini-wrap{max-height:300px;overflow-y:auto;border-radius:8px;border:1px solid var(--ink-700);}
+.mini-wrap table{margin:0;}
+.mini-wrap thead th{position:sticky;top:0;background:var(--ink-800);}
+
+.note-box{background:rgba(91,143,168,0.1);border:1px solid rgba(91,143,168,0.3);border-radius:10px;padding:11px 15px;font-size:12px;color:var(--parchment-dim);line-height:1.6;margin-bottom:16px;}
+.ban-box{background:rgba(178,58,72,0.12);border:1px solid rgba(178,58,72,0.4);border-radius:10px;padding:11px 15px;font-size:12.5px;color:#e8b3ba;line-height:1.6;margin-bottom:16px;}
+.footer-note{text-align:center;color:var(--parchment-faint);font-size:11.5px;margin-top:30px;line-height:1.8;}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+(function(){
+"use strict";
+
+var LEETIFY_BASE = 'https://api-public.cs-prod.leetify.com';
+var STEAM_OFFSET = 76561197960265728n;
+
+var state = {
+  rawList: '',
+  apiKey: '',
+  players: [],
+  running: false,
+  progress: {done:0, total:0}
+};
+
+function esc(s){ return String(s==null?'':s).replace(/[&<>"']/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
+
+function parseSteamInput(raw){
+  raw = (raw||'').trim();
+  var m = raw.match(/\/profiles\/(\d+)/);
+  if(m) raw = m[1];
+  if(/\/id\//.test(raw)) return {error:'不支持自定义短链接'};
+  var digits = raw.replace(/[^\d]/g,'');
+  if(!digits) return {error:'无有效数字ID'};
+  var num = BigInt(digits);
+  var steam64 = (num >= STEAM_OFFSET) ? num.toString() : (num + STEAM_OFFSET).toString();
+  return {steam64: steam64};
+}
+
+function gapFlag(observed, claimed, thresholds){
+  if(observed==null || claimed==null || isNaN(claimed)) return {cls:'unknown', label:'无法比对'};
+  var diff = Math.abs(observed - claimed);
+  if(diff <= thresholds[0]) return {cls:'ok', label:'一致'};
+  if(diff <= thresholds[1]) return {cls:'warn', label:'有差距'};
+  return {cls:'danger', label:'差距很大'};
+}
+
+function render(){
+  var app = document.getElementById('app');
+  app.innerHTML = topbarHTML() + inputPanelHTML() + (state.players.length ? summaryPanelHTML() : '') +
+    '<div class="footer-note">数据来自 Leetify 公开 API（聚合 Valve Premier / Faceit 等平台数据），仅统计选手隐私设置允许公开的部分。差异提示仅供参考，最终判断请结合实际情况自行决定。</div>';
+  attachHandlers();
+}
+
+function topbarHTML(){
+  return '<div class="topbar"><div class="brand"><div class="badge">🎯</div><div><h1>CS2战力核实台</h1><div class="sub">组委会内部工具 · 批量核对报名选手的 Leetify 数据</div></div></div></div>';
+}
+
+function inputPanelHTML(){
+  return '<div class="panel">' +
+    '<h2>批量导入选手名单</h2>' +
+    '<div class="hint">每行一位选手，格式：<span class="mono">昵称,SteamID64或好友码,自称历史最高Premier(选填),自称当前Premier(选填),自称Faceit等级(选填)</span>，例如：<span class="mono">小明,76561198012345678,25000,22000,9</span>。只支持数字 ID / 好友码，不支持 steamcommunity.com/id/xxxx 这种自定义短链接。</div>' +
+    '<textarea id="bulk-input" placeholder="小明,76561198012345678,25000,22000,9&#10;老张,123456789,15000,14000,7&#10;...">'+esc(state.rawList)+'</textarea>' +
+    '<div class="optkey">' +
+      '<label>Leetify API Key（选填——不填也能查，但请求频率限制更低；去 leetify.com/app/developer 免费申请）</label>' +
+      '<input type="text" id="api-key-input" placeholder="留空则使用无 key 的公共访问额度" value="'+esc(state.apiKey)+'">' +
+    '</div>' +
+    '<div class="actions-row">' +
+      '<button class="btn" id="parse-btn" '+(state.running?'disabled':'')+'>解析并开始批量查询</button>' +
+      (state.players.length ? '<button class="btn-ghost btn" id="export-btn">⬇ 导出汇总 CSV</button>' : '') +
+    '</div>' +
+    (state.parseError ? '<div class="status-msg error">'+esc(state.parseError)+'</div>' : '') +
+    (state.running ? progressHTML() : '') +
+  '</div>';
+}
+
+function progressHTML(){
+  var pct = state.progress.total ? Math.round(state.progress.done/state.progress.total*100) : 0;
+  return '<div class="progress-wrap">' +
+    '<div class="progress-track"><div class="progress-fill" style="width:'+pct+'%"></div></div>' +
+    '<div class="progress-label">正在查询 '+state.progress.done+' / '+state.progress.total+'（为避免触发接口限流，逐个请求，请耐心等待）</div>' +
+  '</div>';
+}
+
+function summaryPanelHTML(){
+  var rows = state.players.map(function(p, idx){
+    var mainRow, detailRow = '';
+    var statusPill = '<span class="status-pill">等待中</span>';
+    if(p.status==='loading') statusPill = '<span class="status-pill loading">查询中…</span>';
+    if(p.status==='error') statusPill = '<span class="status-pill error">失败</span>';
+    if(p.status==='notfound') statusPill = '<span class="status-pill error">无公开数据</span>';
+
+    if(p.status==='done'){
+      var r = p.result;
+      var premierFlag = gapFlag(r.premier, p.claimedCurrentPremier, [2500,5000]);
+      var faceitFlag = gapFlag(r.faceitLevel, p.claimedFaceitLevel, [0,1]);
+      var hasBan = r.bans && r.bans.length>0;
+      mainRow = '<tr data-idx="'+idx+'" class="row-toggle">' +
+        '<td><span class="expand-arrow">'+(p.expanded?'▼':'▶')+'</span></td>' +
+        '<td class="name-cell">'+esc(p.nickname)+(hasBan?'<span class="ban-flag">⚠ 有封禁记录</span>':'')+'</td>' +
+        '<td>'+(r.premier!=null?r.premier:'<span style="color:var(--parchment-faint)">未公开</span>')+'<br><span class="subval">自报 '+(p.claimedCurrentPremier||'—')+'</span></td>' +
+        '<td>'+(r.faceitLevel!=null?r.faceitLevel:'<span style="color:var(--parchment-faint)">—</span>')+'<br><span class="subval">自报 '+(p.claimedFaceitLevel||'—')+'</span></td>' +
+        '<td>'+(r.winrate!=null? Math.round(r.winrate*1000)/10+'%':'—')+'</td>' +
+        '<td><span class="gap-flag '+premierFlag.cls+'">Premier '+premierFlag.label+'</span> <span class="gap-flag '+faceitFlag.cls+'">Faceit '+faceitFlag.label+'</span></td>' +
+      '</tr>';
+      if(p.expanded){
+        detailRow = '<tr class="detail-row"><td colspan="6">' + detailHTML(p) + '</td></tr>';
+      }
+    } else if(p.status==='notfound'){
+      mainRow = '<tr><td></td><td class="name-cell">'+esc(p.nickname)+'</td><td colspan="4" style="color:var(--parchment-faint);">Leetify 上没有该账号数据，可能是隐私设置不公开或从未上传过数据</td></tr>';
+    } else if(p.status==='error'){
+      mainRow = '<tr><td></td><td class="name-cell">'+esc(p.nickname)+'</td><td colspan="4" style="color:#e8b3ba;">查询失败：'+esc(p.error||'')+'</td></tr>';
+    } else {
+      mainRow = '<tr><td></td><td class="name-cell">'+esc(p.nickname)+'</td><td colspan="4">'+statusPill+'</td></tr>';
+    }
+    return mainRow + detailRow;
+  }).join('');
+
+  return '<div class="panel">' +
+    '<h2>选手汇总（点击一行展开详情）</h2>' +
+    '<div class="hint">Premier 差异：≤2500 视为一致，2500–5000 有差距，＞5000 差距很大。Faceit 差异：等级相同视为一致，差 1 级为有差距，差 2 级以上为差距很大。均为经验阈值，仅供参考。</div>' +
+    '<div style="overflow-x:auto;">' +
+    '<table class="summary-table"><thead><tr><th></th><th>昵称</th><th>Premier（官方/自报）</th><th>Faceit（官方/自报）</th><th>胜率(近50场)</th><th>差异</th></tr></thead><tbody>' + rows + '</tbody></table>' +
+    '</div>' +
+  '</div>';
+}
+
+function detailHTML(p){
+  var r = p.result;
+  var banBox = (r.bans && r.bans.length) ? ('<div class="ban-box">⚠ 检测到封禁记录：' + r.bans.map(function(b){ return esc(b.platform||'unknown') + (b.banned_since ? '（' + new Date(b.banned_since).toLocaleDateString() + '）' : ''); }).join('，') + '</div>') : '';
+
+  var badges = [];
+  if(r.premier!=null) badges.push('🎖 Premier: <b class="mono">'+r.premier+'</b>');
+  if(r.faceitLevel!=null) badges.push('🔶 Faceit Lvl '+r.faceitLevel + (r.faceitElo!=null?(' ('+r.faceitElo+' elo)'):''));
+  if(r.leetify!=null) badges.push('📊 Leetify Rating '+r.leetify.toFixed(2));
+
+  var ratings = [
+    {k:'Aim', v:r.rating.aim}, {k:'Positioning', v:r.rating.positioning}, {k:'Utility', v:r.rating.utility}
+  ].filter(function(x){return x.v!=null;}).map(function(x){
+    var pct = Math.max(0, Math.min(100, x.v));
+    return '<div class="rating-bar-row"><span>'+x.k+'</span><div class="rating-bar-track"><div class="rating-bar-fill" style="width:'+pct+'%"></div></div><span class="mono">'+Math.round(x.v)+'</span></div>';
+  }).join('');
+
+  var rows = r.matches.slice(0,50).map(function(m){
+    var d = new Date(m.finished_at);
+    var dateStr = (d.getMonth()+1)+'/'+d.getDate();
+    var mine = m.stats.find(function(s){ return s.steam64_id === p.steam64; });
+    if(!mine) return '';
+    var myTeam = mine.initial_team_number;
+    var myScore = (m.team_scores.find(function(t){return t.team_number===myTeam;})||{}).score;
+    var oppScore = (m.team_scores.find(function(t){return t.team_number!==myTeam;})||{}).score;
+    var win = myScore!=null && oppScore!=null && myScore > oppScore;
+    var kda = mine.total_kills+'/'+mine.total_deaths+'/'+mine.total_assists;
+    return '<tr><td>'+dateStr+'</td><td>'+esc(m.map_name||'')+'</td><td>'+esc(m.data_source||'')+'</td><td>'+kda+'</td><td class="'+(win?'win':'loss')+'">'+(win?'胜':'负')+'</td><td>'+ (mine.leetify_rating!=null? mine.leetify_rating.toFixed(2):'—') +'</td></tr>';
+  }).join('');
+
+  return '' +
+    '<div class="profile-head">' +
+      '<div>' +
+        '<div class="name">'+esc(r.name||p.nickname)+'</div>' +
+        '<div class="id mono">steam64: '+esc(p.steam64)+' · <a href="https://leetify.com/app/profile/'+esc(p.steam64)+'" target="_blank" rel="noopener">在 Leetify 查看 ↗</a></div>' +
+        '<div class="rank-badges">' + badges.map(function(b){ return '<div class="rank-badge">'+b+'</div>'; }).join('') + '</div>' +
+      '</div>' +
+    '</div>' +
+    banBox +
+    '<div class="note-box">近 '+r.matches.length+' 场比赛数据来自 Leetify（含 Premier / Faceit / Wingman 等多平台来源，"数据来源"一列可以看到具体是哪种比赛）。</div>' +
+    '<div class="stat-grid">' +
+      '<div class="stat-card"><div class="num">'+(r.totalMatches!=null?r.totalMatches:'—')+'</div><div class="lbl">总场次(全平台)</div></div>' +
+      '<div class="stat-card"><div class="num">'+(r.winrate!=null?Math.round(r.winrate*1000)/10+'%':'—')+'</div><div class="lbl">总胜率</div></div>' +
+      '<div class="stat-card"><div class="num">'+(r.rating.clutch!=null?r.rating.clutch.toFixed(3):'—')+'</div><div class="lbl">Clutch Rating</div></div>' +
+      '<div class="stat-card"><div class="num">'+(r.rating.opening!=null?r.rating.opening.toFixed(3):'—')+'</div><div class="lbl">Opening Rating</div></div>' +
+    '</div>' +
+    (ratings ? '<div class="rating-bars">'+ratings+'</div>' : '') +
+    '<div class="mini-wrap"><table class="mini-table"><thead><tr><th>日期</th><th>地图</th><th>数据来源</th><th>K/D/A</th><th>胜负</th><th>Leetify Rating</th></tr></thead><tbody>'+rows+'</tbody></table></div>';
+}
+
+function sleep(ms){ return new Promise(function(res){ setTimeout(res, ms); }); }
+
+function authHeaders(){
+  var h = {};
+  if(state.apiKey) h['Authorization'] = 'Bearer ' + state.apiKey;
+  return h;
+}
+
+async function fetchWithRetry(url, retries){
+  retries = retries==null ? 2 : retries;
+  for(var i=0;i<=retries;i++){
+    var resp = await fetch(url, {headers: authHeaders()});
+    if(resp.status===429){ await sleep(3000*(i+1)); continue; }
+    return resp;
+  }
+  return fetch(url, {headers: authHeaders()});
+}
+
+async function fetchPlayerData(steam64){
+  var profResp = await fetchWithRetry(LEETIFY_BASE + '/v3/profile?steam64_id=' + steam64);
+  if(profResp.status===404) return {notFound:true};
+  var prof = await profResp.json();
+  if(!prof || prof.privacy_mode === 'private' || (!prof.ranks && !prof.name)) return {notFound:true};
+
+  var matchesResp = await fetchWithRetry(LEETIFY_BASE + '/v3/profile/matches?steam64_id=' + steam64);
+  var matches = [];
+  if(matchesResp.ok){
+    var m = await matchesResp.json();
+    if(Array.isArray(m)) matches = m;
+  }
+
+  var ranks = prof.ranks || {};
+  var rating = prof.rating || {};
+
+  return {
+    name: prof.name,
+    premier: ranks.premier!=null ? ranks.premier : null,
+    faceitLevel: ranks.faceit!=null ? ranks.faceit : null,
+    faceitElo: ranks.faceit_elo!=null ? ranks.faceit_elo : null,
+    leetify: ranks.leetify!=null ? ranks.leetify : null,
+    winrate: prof.winrate!=null ? prof.winrate : null,
+    totalMatches: prof.total_matches!=null ? prof.total_matches : null,
+    bans: prof.bans || [],
+    rating: rating,
+    matches: matches
+  };
+}
+
+function parseBulkList(raw){
+  var lines = raw.split('\n').map(function(l){return l.trim();}).filter(Boolean);
+  var players = [];
+  var skipped = [];
+  lines.forEach(function(line){
+    var parts = line.split(',').map(function(x){return x.trim();});
+    var nickname = parts[0], steamRaw = parts[1]||'';
+    var peakPremier = parts[2] ? parseInt(parts[2],10) : null;
+    var currentPremier = parts[3] ? parseInt(parts[3],10) : null;
+    var faceitLevel = parts[4] ? parseInt(parts[4],10) : null;
+    if(peakPremier!=null && isNaN(peakPremier)) peakPremier = null;
+    if(currentPremier!=null && isNaN(currentPremier)) currentPremier = null;
+    if(faceitLevel!=null && isNaN(faceitLevel)) faceitLevel = null;
+    if(!nickname || !steamRaw){ skipped.push(line); return; }
+    var parsed = parseSteamInput(steamRaw);
+    if(parsed.error){ skipped.push(line + '（' + parsed.error + '）'); return; }
+    players.push({ nickname:nickname, claimedPeakPremier:peakPremier, claimedCurrentPremier:currentPremier, claimedFaceitLevel:faceitLevel, rawSteamInput:steamRaw, steam64:parsed.steam64, status:'pending', expanded:false });
+  });
+  return {players:players, skipped:skipped};
+}
+
+async function runBatch(){
+  state.running = true;
+  state.progress = {done:0, total:state.players.length};
+  render();
+
+  for(var i=0;i<state.players.length;i++){
+    var p = state.players[i];
+    p.status = 'loading';
+    render();
+    try{
+      var result = await fetchPlayerData(p.steam64);
+      if(result.notFound){ p.status = 'notfound'; }
+      else { p.status = 'done'; p.result = result; }
+    }catch(e){
+      p.status = 'error'; p.error = e.message;
+    }
+    state.progress.done = i+1;
+    render();
+    if(i < state.players.length-1) await sleep(1500);
+  }
+
+  state.running = false;
+  render();
+}
+
+function exportCSV(){
+  var rows = [['昵称','SteamID输入','官方Premier','自报当前Premier','自报历史最高Premier','官方Faceit等级','自报Faceit等级','胜率','是否有封禁']];
+  state.players.forEach(function(p){
+    if(p.status==='done'){
+      var r = p.result;
+      rows.push([p.nickname, p.rawSteamInput, r.premier||'', p.claimedCurrentPremier||'', p.claimedPeakPremier||'', r.faceitLevel||'', p.claimedFaceitLevel||'', r.winrate!=null?Math.round(r.winrate*1000)/10+'%':'', (r.bans&&r.bans.length)?'是':'否']);
+    } else {
+      rows.push([p.nickname, p.rawSteamInput, '', p.claimedCurrentPremier||'', p.claimedPeakPremier||'', '', p.claimedFaceitLevel||'', '', p.status==='notfound'?'无公开数据':(p.status==='error'?'查询失败':'未处理')]);
+    }
+  });
+  var csv = '﻿' + rows.map(function(r){
+    return r.map(function(cell){
+      var s = String(cell==null?'':cell);
+      if(/[",\n]/.test(s)) s = '"' + s.replace(/"/g,'""') + '"';
+      return s;
+    }).join(',');
+  }).join('\n');
+
+  if(!window.claude || typeof window.claude.use !== 'function'){
+    alert('当前环境不支持文件下载，请手动复制数据或截图保存。');
+    return;
+  }
+  window.claude.use('downloads').then(function(downloadsApi){
+    if(!downloadsApi){ alert('当前环境不支持文件下载。'); return; }
+    downloadsApi.save({filename:'cs2-rank-check-results.csv', data:csv}).catch(function(err){
+      if(err && err.code==='extension_not_enabled'){
+        downloadsApi.save({filename:'cs2-rank-check-results.txt', data:csv}).catch(function(){});
+      }
+    });
+  });
+}
+
+function attachHandlers(){
+  var keyInput = document.getElementById('api-key-input');
+  if(keyInput) keyInput.addEventListener('change', function(){ state.apiKey = keyInput.value.trim(); });
+
+  var parseBtn = document.getElementById('parse-btn');
+  if(parseBtn) parseBtn.addEventListener('click', function(){
+    var raw = document.getElementById('bulk-input').value;
+    state.rawList = raw;
+    state.apiKey = document.getElementById('api-key-input').value.trim();
+    var parsed = parseBulkList(raw);
+    if(!parsed.players.length){
+      state.parseError = '没有解析出任何有效的选手行，请检查格式（昵称,SteamID,...）。' + (parsed.skipped.length? ' 跳过的行：' + parsed.skipped.join('；') : '');
+      render();
+      return;
+    }
+    state.parseError = parsed.skipped.length ? ('已跳过 '+parsed.skipped.length+' 行无法识别的内容：' + parsed.skipped.join('；')) : null;
+    state.players = parsed.players;
+    render();
+    runBatch();
+  });
+
+  var exportBtn = document.getElementById('export-btn');
+  if(exportBtn) exportBtn.addEventListener('click', exportCSV);
+
+  document.querySelectorAll('.row-toggle').forEach(function(row){
+    row.addEventListener('click', function(){
+      var idx = +row.dataset.idx;
+      state.players[idx].expanded = !state.players[idx].expanded;
+      render();
+    });
+  });
+}
+
+render();
+})();
+</script>
+</body>
+</html>

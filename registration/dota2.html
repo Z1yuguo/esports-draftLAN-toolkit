@@ -1,0 +1,589 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GALA Draft LAN Registration</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Work+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ink-900:#0b0d13;
+  --ink-800:#151824;
+  --ink-750:#191d2b;
+  --ink-700:#212536;
+  --ink-600:#2c3145;
+  --ink-500:#3a4059;
+  --parchment:#ece7d6;
+  --parchment-dim:#a7a294;
+  --parchment-faint:#726e63;
+  --gold:#b43cf0;
+  --gold-bright:#d17dfa;
+  --ember:#4f6bef;
+  --ember-bright:#7b93ff;
+  --ok:#4f9d69;
+  --danger:#b23a48;
+  --radius:14px;
+  --shadow:0 8px 28px rgba(0,0,0,0.45);
+  font-family:"Work Sans",sans-serif;
+}
+*{box-sizing:border-box;}
+html,body{margin:0;padding:0;}
+body{
+  background:
+    radial-gradient(circle at 15% -10%, #23283c 0%, transparent 45%),
+    radial-gradient(circle at 90% 10%, rgba(79,107,239,0.10) 0%, transparent 40%),
+    var(--ink-900);
+  color:var(--parchment);
+  min-height:100vh;
+  -webkit-font-smoothing:antialiased;
+}
+#app{max-width:880px;margin:0 auto;padding:0 24px 80px;}
+h1,h2,h3{font-family:"Cinzel",serif;letter-spacing:0.02em;margin:0;}
+.mono{font-family:"JetBrains Mono",monospace;}
+button{font-family:"Work Sans",sans-serif;cursor:pointer;border:none;}
+a{color:var(--gold-bright);}
+::selection{background:var(--gold);color:var(--ink-900);}
+
+/* ---------- lang toggle ---------- */
+.lang-toggle{position:sticky;top:16px;display:flex;justify-content:flex-end;gap:0;padding-top:16px;margin-right:0;z-index:5;}
+.lang-toggle .group{display:inline-flex;background:var(--ink-800);border:1px solid var(--ink-600);border-radius:999px;padding:3px;box-shadow:var(--shadow);}
+.lang-toggle button{padding:6px 14px;border-radius:999px;font-size:12px;font-weight:600;background:transparent;color:var(--parchment-dim);}
+.lang-toggle button.active{background:linear-gradient(135deg,var(--gold-bright),var(--gold));color:#1a0a2e;}
+
+/* ---------- hero ---------- */
+.hero{
+  padding:36px 12px 40px;text-align:center;position:relative;
+  border-bottom:1px solid var(--ink-600);
+  margin-bottom:36px;
+}
+.hero .crest{
+  width:64px;height:64px;border-radius:16px;margin:0 auto 20px;
+  background:linear-gradient(135deg,var(--gold),#5b1a8a);
+  display:flex;align-items:center;justify-content:center;font-size:30px;
+  box-shadow:0 0 0 1px rgba(180,60,240,0.4), 0 6px 20px rgba(180,60,240,0.3);
+}
+.hero .eyebrow{
+  font-size:12.5px;letter-spacing:0.14em;text-transform:uppercase;color:var(--ember-bright);
+  font-weight:600;margin-bottom:14px;
+}
+.hero h1{font-size:clamp(26px,5vw,40px);color:var(--parchment);line-height:1.3;}
+.hero h1 span{color:var(--gold-bright);font-size:0.62em;display:block;margin-top:8px;}
+.hero .sub{color:var(--parchment-dim);margin-top:16px;font-size:15px;line-height:1.7;max-width:560px;margin-left:auto;margin-right:auto;}
+.hero .meta-row{
+  display:flex;justify-content:center;gap:12px;flex-wrap:wrap;margin-top:26px;
+}
+.meta-chip{
+  padding:8px 16px;border-radius:999px;background:var(--ink-800);border:1px solid var(--ink-600);
+  font-size:12.5px;color:var(--parchment-dim);display:flex;align-items:center;gap:7px;
+}
+.meta-chip b{color:var(--parchment);font-weight:600;}
+.countdown{
+  margin-top:30px;display:inline-flex;gap:18px;padding:16px 26px;border-radius:12px;
+  background:linear-gradient(120deg,rgba(79,107,239,0.14),rgba(180,60,240,0.08));
+  border:1px solid rgba(79,107,239,0.35);
+}
+.countdown .unit{text-align:center;}
+.countdown .num{font-family:"JetBrains Mono",monospace;font-size:26px;font-weight:700;color:var(--gold-bright);}
+.countdown .lbl{font-size:10.5px;color:var(--parchment-dim);text-transform:uppercase;letter-spacing:0.06em;margin-top:2px;}
+
+/* ---------- form panel ---------- */
+.panel{
+  background:var(--ink-800);border:1px solid var(--ink-600);border-radius:var(--radius);
+  padding:32px 30px;box-shadow:var(--shadow);
+}
+.panel h2{font-size:19px;color:var(--gold-bright);margin-bottom:6px;}
+.panel .hint{color:var(--parchment-dim);font-size:13px;margin-bottom:26px;line-height:1.6;}
+.section-title{
+  font-size:12px;text-transform:uppercase;letter-spacing:0.08em;color:var(--ember-bright);
+  font-weight:700;margin:30px 0 16px;padding-top:22px;border-top:1px solid var(--ink-600);
+}
+.section-title:first-of-type{margin-top:0;padding-top:0;border-top:none;}
+
+.field{margin-bottom:20px;}
+.field label{display:block;font-size:13px;color:var(--parchment);margin-bottom:7px;font-weight:600;}
+.field label .req{color:var(--ember-bright);margin-left:3px;}
+.field .desc{font-size:12px;color:var(--parchment-faint);margin-top:6px;line-height:1.5;}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:16px;}
+.row3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:16px;}
+@media (max-width:600px){.row2{grid-template-columns:1fr;} .row3{grid-template-columns:1fr;}}
+
+input[type=text],input[type=url],input[type=number],input[type=tel],textarea,select{
+  width:100%;padding:12px 14px;border-radius:9px;border:1px solid var(--ink-600);
+  background:var(--ink-750);color:var(--parchment);font-size:14.5px;font-family:inherit;
+  transition:border-color .12s;
+}
+input::placeholder,textarea::placeholder{color:var(--parchment-faint);}
+textarea{resize:vertical;min-height:80px;}
+input:focus,textarea:focus,select:focus{outline:none;border-color:var(--gold);box-shadow:0 0 0 3px rgba(180,60,240,0.15);}
+input.invalid,textarea.invalid,select.invalid{border-color:var(--danger);}
+
+/* ---------- role ranking ---------- */
+.role-hint-box{background:rgba(91,143,168,0.1);border:1px solid rgba(91,143,168,0.3);border-radius:9px;padding:11px 14px;font-size:12.5px;color:var(--parchment-dim);line-height:1.6;margin-bottom:14px;}
+.role-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;}
+@media (max-width:600px){.role-grid{grid-template-columns:repeat(3,1fr);}}
+.role-card{
+  position:relative;padding:14px 6px 12px;border-radius:10px;
+  background:var(--ink-750);border:1px solid var(--ink-600);cursor:pointer;
+  text-align:center;transition:all .12s;
+}
+.role-card:hover{border-color:var(--gold);}
+.role-card.ranked{border-color:var(--gold);background:rgba(180,60,240,0.14);}
+.role-card .pos{font-family:"JetBrains Mono",monospace;font-weight:700;font-size:16px;color:var(--parchment);}
+.role-card .sub{font-size:11px;color:var(--parchment-dim);margin-top:3px;}
+.role-card .rank-badge{
+  position:absolute;top:-9px;right:-9px;width:24px;height:24px;border-radius:50%;
+  background:linear-gradient(135deg,var(--gold-bright),var(--gold));color:#1a0a2e;
+  font-family:"JetBrains Mono",monospace;font-weight:700;font-size:12px;
+  display:flex;align-items:center;justify-content:center;box-shadow:0 3px 8px rgba(0,0,0,0.4);
+}
+.role-reset{margin-top:12px;}
+
+.captain-toggle{
+  display:flex;align-items:flex-start;gap:12px;padding:16px;border-radius:10px;
+  background:var(--ink-750);border:1px solid var(--ink-600);cursor:pointer;
+}
+.captain-toggle input{margin-top:3px;width:16px;height:16px;accent-color:var(--gold);flex-shrink:0;}
+.captain-toggle .t{font-size:13.5px;font-weight:600;color:var(--parchment);}
+.captain-toggle .d{font-size:12px;color:var(--parchment-faint);margin-top:3px;line-height:1.5;}
+
+.error-msg{color:#e8b3ba;font-size:12px;margin-top:6px;display:none;}
+.field.has-error .error-msg{display:block;}
+
+.submit-row{margin-top:34px;display:flex;flex-direction:column;align-items:center;gap:12px;}
+.btn-submit{
+  padding:15px 44px;border-radius:11px;font-weight:700;font-size:15.5px;
+  background:linear-gradient(135deg,var(--gold-bright),var(--gold));color:#1a0a2e;
+  box-shadow:0 8px 22px rgba(180,60,240,0.3);transition:transform .1s,filter .15s;
+  width:100%;max-width:320px;
+}
+.btn-submit:hover{filter:brightness(1.06);}
+.btn-submit:active{transform:scale(0.98);}
+.submit-note{font-size:11.5px;color:var(--parchment-faint);text-align:center;max-width:440px;}
+.btn-ghost{background:transparent;color:var(--parchment-dim);border:1px solid var(--ink-600);padding:9px 18px;border-radius:9px;font-size:12.5px;}
+.btn-ghost:hover{color:var(--parchment);border-color:var(--ink-500);}
+
+/* ---------- success screen ---------- */
+.success-wrap{text-align:center;padding:70px 20px;}
+.success-wrap .badge{font-size:56px;margin-bottom:22px;}
+.success-wrap h1{font-size:28px;color:var(--gold-bright);margin-bottom:14px;}
+.success-wrap p{color:var(--parchment-dim);font-size:14.5px;line-height:1.8;max-width:440px;margin:0 auto;}
+.success-summary{
+  margin:30px auto 0;max-width:420px;text-align:left;background:var(--ink-800);
+  border:1px solid var(--ink-600);border-radius:12px;padding:20px 22px;
+}
+.success-summary .row{display:flex;justify-content:space-between;gap:16px;padding:8px 0;font-size:13px;border-bottom:1px solid var(--ink-700);}
+.success-summary .row:last-child{border-bottom:none;}
+.success-summary .k{color:var(--parchment-faint);}
+.success-summary .v{color:var(--parchment);font-weight:600;text-align:right;}
+
+.footer-note{text-align:center;color:var(--parchment-faint);font-size:11.5px;margin-top:36px;line-height:1.8;}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+(function(){
+"use strict";
+
+var EVENT = {
+  name: "GALA Esports Dota 2 Draft LAN",
+  deadline: new Date("2026-09-05T23:59:00+08:00")
+};
+
+var ROLE_DEFS = {
+  en: [
+    {v:"1", label:"Pos 1", sub:"Carry"},
+    {v:"2", label:"Pos 2", sub:"Mid"},
+    {v:"3", label:"Pos 3", sub:"Offlane"},
+    {v:"4", label:"Pos 4", sub:"Soft Support"},
+    {v:"5", label:"Pos 5", sub:"Hard Support"}
+  ],
+  zh: [
+    {v:"1", label:"1号位", sub:"核心"},
+    {v:"2", label:"2号位", sub:"中路"},
+    {v:"3", label:"3号位", sub:"劣势路"},
+    {v:"4", label:"4号位", sub:"游走"},
+    {v:"5", label:"5号位", sub:"辅助"}
+  ]
+};
+
+var STR = {
+  en: {
+    eyebrow: "Presented by GALA Esports \u00d7 DJHebei",
+    titleLine2: "Player Registration · Live Draft LAN",
+    heroSub: "Fill out the form below to enter. The organizing committee will review all submissions and notify you of your assignment after registration closes.",
+    metaGame: "Dota 2 · Draft LAN",
+    metaTeams: "8 Teams × Live Draft Picks",
+    cd: {d:"Days", h:"Hours", m:"Minutes", s:"Seconds", closed:"Registration Closed"},
+    formTitle: "Player Registration Form",
+    formHint: "Fields marked * are required. Please double-check your information before submitting.",
+    secBasic: "Basic Information",
+    secDota: "Dota 2 Profile",
+    secOther: "Other",
+    nickname: "In-game Nickname", nicknamePh: "e.g. SumaiL", nicknameErr: "Please enter your in-game nickname",
+    discord: "Discord", discordPh: "e.g. username#0000", discordErr: "Please enter your Discord",
+    phone: "Phone Number", phonePh: "e.g. +1 555 123 4567", phoneErr: "Please enter your phone number",
+    wechat: "WeChat ID (optional)", wechatPh: "Leave blank if you don't have one",
+    galapal: "GalaPal Account Number", galapalPh: "e.g. GE10293847",
+    galapalHint: "Don't have one yet? Download the GalaPal app, create an account, then enter the account number that starts with \"GE\".",
+    galapalErr: "Please enter your GalaPal account number",
+    steam: "Steam Profile Link or Friend Code", steamPh: "e.g. https://steamcommunity.com/id/xxxx or 123456789",
+    steamDesc: "Used to add you as a friend and invite you into the lobby on the day.",
+    steamErr: "Please enter your Steam profile link or friend code",
+    peakMmr: "Peak MMR", peakMmrPh: "e.g. 6500", peakMmrErr: "Please enter your peak MMR",
+    currentMmr: "Current MMR", currentMmrPh: "e.g. 6200", currentMmrErr: "Please enter your current MMR",
+    proof: "Rank Screenshot Link (optional)", proofPh: "Image host / cloud drive link",
+    roleLabel: "Rank Your Positions", roleHint: "Click positions in the order you prefer them — the first one you click becomes your #1 pick. Click a ranked position again to remove it.",
+    roleErr: "Please rank all 5 positions", roleReset: "Reset ranking",
+    captainT: "Willing to serve as team captain if selected as a top-8 seed",
+    captainD: "If your registration places you in the top 8, you'll automatically become a captain and draft your team on the day. Checking this means you understand and accept that role.",
+    notes: "Notes (optional)", notesPh: "Anything you'd like the organizers to know",
+    submitBtn: "Submit Registration",
+    submitNote: "Submitted information is used only for tier assignment and team drafting. To update your submission, contact the organizers directly.",
+    footerOrg: "GALA Esports · DJHebei · Dota 2 Draft LAN Organizing Committee",
+    footerDeadline: "Registration Deadline: ",
+    sTitle: "Registration Received", sBody: "Thanks for registering for ", sBody2: "! The organizing committee will contact you via your provided details after tier assignment is complete — please keep an eye out.",
+    sNickname: "In-game Nickname", sDiscord: "Discord", sPhone: "Phone", sWechat: "WeChat", sGalapal: "GalaPal Account",
+    sPeak: "Peak MMR", sCurrent: "Current MMR", sRoles: "Position Ranking", sCaptain: "Willing to Captain",
+    yes: "Yes", no: "No", none: "—",
+    footerNote2: "To update your information, please contact the organizers."
+  },
+  zh: {
+    eyebrow: "GALA ESPORTS \u00d7 DJHebei 出品",
+    titleLine2: "选拔令 · 现场 Draft LAN",
+    heroSub: "填写下面的报名表即可参赛，报名截止后组委会将统一完成分档并通知结果。",
+    metaGame: "Dota 2 · Draft LAN",
+    metaTeams: "8 队 × Draft 现场选人",
+    cd: {d:"天", h:"时", m:"分", s:"秒", closed:"已截止"},
+    formTitle: "选手报名表",
+    formHint: "带 * 为必填项，提交前请确认信息准确。",
+    secBasic: "基本信息",
+    secDota: "Dota 2 资料",
+    secOther: "其他",
+    nickname: "游戏昵称", nicknamePh: "例如：森宝宝", nicknameErr: "请填写游戏昵称",
+    discord: "Discord", discordPh: "例如：username#0000", discordErr: "请填写 Discord",
+    phone: "手机号", phonePh: "例如：13800138000", phoneErr: "请填写手机号",
+    wechat: "微信号（选填）", wechatPh: "没有可以不填",
+    galapal: "GalaPal 账户号", galapalPh: "例如：GE10293847",
+    galapalHint: "还没有账户？去下载 GalaPal App 注册一个账户，然后把 GE 开头的账户号填在这里。",
+    galapalErr: "请填写 GalaPal 账户号",
+    steam: "Steam 个人资料链接 或 好友码", steamPh: "例如：https://steamcommunity.com/id/xxxx 或 123456789",
+    steamDesc: "用于赛前添加好友、拉入现场比赛大厅。",
+    steamErr: "请填写 Steam 资料链接或好友码",
+    peakMmr: "历史最高 MMR", peakMmrPh: "例如：6500", peakMmrErr: "请填写历史最高 MMR 分数",
+    currentMmr: "当前 MMR", currentMmrPh: "例如：6200", currentMmrErr: "请填写当前 MMR 分数",
+    proof: "段位截图链接（选填）", proofPh: "图床/网盘链接",
+    roleLabel: "位置志愿排名", roleHint: "按你的偏好顺序依次点击位置——第一个点的就是你的第一志愿。再次点击已排名的位置可以取消。",
+    roleErr: "请为全部 5 个位置排出志愿顺序", roleReset: "重置排名",
+    captainT: "愿意在被选为水平前 8 名时担任队长",
+    captainD: "若你的报名水平进入前 8，将自动成为队长并在现场负责选人；勾选表示你了解并接受这一安排。",
+    notes: "备注（选填）", notesPh: "想跟组委会说的话、特殊情况说明等",
+    submitBtn: "提交报名",
+    submitNote: "提交后信息仅用于赛事分档与队伍分配。如需修改已提交的信息，请直接联系组委会。",
+    footerOrg: "GALA Esports · DJHebei · Dota 2 Draft LAN 组委会",
+    footerDeadline: "报名截止：",
+    sTitle: "报名已收到", sBody: "感谢你报名参加 ", sBody2: "！组委会完成选手分档后，会通过你留下的联系方式通知你后续安排，请留意消息。",
+    sNickname: "游戏昵称", sDiscord: "Discord", sPhone: "手机号", sWechat: "微信号", sGalapal: "GalaPal 账户号",
+    sPeak: "历史最高 MMR", sCurrent: "当前 MMR", sRoles: "位置志愿排名", sCaptain: "愿任队长",
+    yes: "是", no: "否", none: "—",
+    footerNote2: "如需修改信息，请通过组委会联系方式沟通。"
+  }
+};
+
+var state = { lang: 'en', roleOrder: [], submitted: null, draft: {} };
+
+function t(){ return STR[state.lang]; }
+function roles(){ return ROLE_DEFS[state.lang]; }
+
+function render(){
+  var app = document.getElementById('app');
+  app.innerHTML = langToggleHTML() + (state.submitted ? renderSuccess() : renderForm());
+  attachHandlers();
+  if(!state.submitted) startCountdown();
+}
+
+function esc(s){ return String(s==null?'':s).replace(/[&<>"']/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
+
+function langToggleHTML(){
+  return '<div class="lang-toggle"><div class="group">' +
+    '<button data-lang="en" class="'+(state.lang==='en'?'active':'')+'">EN</button>' +
+    '<button data-lang="zh" class="'+(state.lang==='zh'?'active':'')+'">中文</button>' +
+  '</div></div>';
+}
+
+function heroHTML(){
+  var s = t();
+  return '' +
+  '<div class="hero">' +
+    '<div class="crest">🛡️</div>' +
+    '<div class="eyebrow">' + s.eyebrow + '</div>' +
+    '<h1>' + esc(EVENT.name) + '<span>' + s.titleLine2 + '</span></h1>' +
+    '<p class="sub">' + s.heroSub + '</p>' +
+    '<div class="meta-row">' +
+      '<div class="meta-chip">📅 <b>2026-09-12 – 09-13</b></div>' +
+      '<div class="meta-chip">🎮 <b>' + s.metaGame + '</b></div>' +
+      '<div class="meta-chip">👥 <b>' + s.metaTeams + '</b></div>' +
+    '</div>' +
+    '<div id="countdown-mount"></div>' +
+  '</div>';
+}
+
+function roleGridHTML(){
+  var s = t();
+  var cards = roles().map(function(r){
+    var rankIdx = state.roleOrder.indexOf(r.v);
+    var ranked = rankIdx !== -1;
+    return '<div class="role-card '+(ranked?'ranked':'')+'" data-role="'+r.v+'">' +
+      (ranked ? '<div class="rank-badge">'+(rankIdx+1)+'</div>' : '') +
+      '<div class="pos">'+r.label+'</div><div class="sub">'+r.sub+'</div>' +
+    '</div>';
+  }).join('');
+  return '<div class="role-hint-box">'+s.roleHint+'</div><div class="role-grid">'+cards+'</div>' +
+    (state.roleOrder.length ? '<button type="button" class="btn-ghost role-reset" id="role-reset">'+s.roleReset+'</button>' : '');
+}
+
+function renderForm(){
+  var s = t();
+  var d = state.draft;
+  return heroHTML() +
+  '<form class="panel" id="reg-form" novalidate>' +
+    '<h2>' + s.formTitle + '</h2>' +
+    '<div class="hint">' + s.formHint + '</div>' +
+
+    '<div class="section-title">' + s.secBasic + '</div>' +
+    '<div class="field" data-field="nickname">' +
+      '<label>' + s.nickname + ' <span class="req">*</span></label>' +
+      '<input type="text" name="nickname" placeholder="'+s.nicknamePh+'" value="'+esc(d.nickname||'')+'">' +
+      '<div class="error-msg">' + s.nicknameErr + '</div>' +
+    '</div>' +
+    '<div class="row3">' +
+      '<div class="field" data-field="discord">' +
+        '<label>' + s.discord + ' <span class="req">*</span></label>' +
+        '<input type="text" name="discord" placeholder="'+s.discordPh+'" value="'+esc(d.discord||'')+'">' +
+        '<div class="error-msg">' + s.discordErr + '</div>' +
+      '</div>' +
+      '<div class="field" data-field="phone">' +
+        '<label>' + s.phone + ' <span class="req">*</span></label>' +
+        '<input type="tel" name="phone" placeholder="'+s.phonePh+'" value="'+esc(d.phone||'')+'">' +
+        '<div class="error-msg">' + s.phoneErr + '</div>' +
+      '</div>' +
+      '<div class="field" data-field="wechat">' +
+        '<label>' + s.wechat + '</label>' +
+        '<input type="text" name="wechat" placeholder="'+s.wechatPh+'" value="'+esc(d.wechat||'')+'">' +
+      '</div>' +
+    '</div>' +
+    '<div class="field" data-field="galapal">' +
+      '<label>' + s.galapal + ' <span class="req">*</span></label>' +
+      '<input type="text" name="galapal" placeholder="'+s.galapalPh+'" value="'+esc(d.galapal||'')+'">' +
+      '<div class="desc">' + s.galapalHint + '</div>' +
+      '<div class="error-msg">' + s.galapalErr + '</div>' +
+    '</div>' +
+
+    '<div class="section-title">' + s.secDota + '</div>' +
+    '<div class="field" data-field="steam">' +
+      '<label>' + s.steam + ' <span class="req">*</span></label>' +
+      '<input type="text" name="steam" placeholder="'+s.steamPh+'" value="'+esc(d.steam||'')+'">' +
+      '<div class="desc">' + s.steamDesc + '</div>' +
+      '<div class="error-msg">' + s.steamErr + '</div>' +
+    '</div>' +
+    '<div class="row2">' +
+      '<div class="field" data-field="peakMmr">' +
+        '<label>' + s.peakMmr + ' <span class="req">*</span></label>' +
+        '<input type="number" name="peakMmr" placeholder="'+s.peakMmrPh+'" min="0" max="20000" value="'+esc(d.peakMmr||'')+'">' +
+        '<div class="error-msg">' + s.peakMmrErr + '</div>' +
+      '</div>' +
+      '<div class="field" data-field="currentMmr">' +
+        '<label>' + s.currentMmr + ' <span class="req">*</span></label>' +
+        '<input type="number" name="currentMmr" placeholder="'+s.currentMmrPh+'" min="0" max="20000" value="'+esc(d.currentMmr||'')+'">' +
+        '<div class="error-msg">' + s.currentMmrErr + '</div>' +
+      '</div>' +
+    '</div>' +
+    '<div class="field" data-field="proof">' +
+      '<label>' + s.proof + '</label>' +
+      '<input type="url" name="proof" placeholder="'+s.proofPh+'" value="'+esc(d.proof||'')+'">' +
+    '</div>' +
+    '<div class="field" data-field="roles">' +
+      '<label>' + s.roleLabel + ' <span class="req">*</span></label>' +
+      roleGridHTML() +
+      '<div class="error-msg">' + s.roleErr + '</div>' +
+    '</div>' +
+
+    '<div class="section-title">' + s.secOther + '</div>' +
+    '<div class="field">' +
+      '<label class="captain-toggle" style="display:flex;">' +
+        '<input type="checkbox" name="captainWilling" '+(d.captainWilling?'checked':'')+'>' +
+        '<span><span class="t">'+s.captainT+'</span><span class="d">'+s.captainD+'</span></span>' +
+      '</label>' +
+    '</div>' +
+    '<div class="field">' +
+      '<label>' + s.notes + '</label>' +
+      '<textarea name="notes" placeholder="'+s.notesPh+'">'+esc(d.notes||'')+'</textarea>' +
+    '</div>' +
+
+    '<div class="submit-row">' +
+      '<button type="submit" class="btn-submit">' + s.submitBtn + '</button>' +
+      '<div class="submit-note">' + s.submitNote + '</div>' +
+    '</div>' +
+  '</form>' +
+  '<div class="footer-note">' + s.footerOrg + '<br>' + s.footerDeadline + fmtDate(EVENT.deadline) + '</div>';
+}
+
+function fmtDate(d){
+  /* always render in UTC+8 (event timezone) regardless of the viewer's local browser timezone */
+  var shifted = new Date(d.getTime() + 8*3600000);
+  var y = shifted.getUTCFullYear(), mo = shifted.getUTCMonth(), da = shifted.getUTCDate();
+  if(state.lang==='zh') return y + '年' + (mo+1) + '月' + da + '日 23:59';
+  var months=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+  return months[mo] + ' ' + da + ', ' + y + ' 23:59 (UTC+8)';
+}
+
+function renderSuccess(){
+  var s = t();
+  var d = state.submitted;
+  var roleLabels = (d.roleOrder||[]).map(function(v){
+    var def = roles().find(function(r){return r.v===v;});
+    return def ? def.label : v;
+  }).join(' → ');
+  return '<div class="panel success-wrap" style="margin-top:60px;">' +
+    '<div class="badge">⚔️</div>' +
+    '<h1>' + s.sTitle + '</h1>' +
+    '<p>' + s.sBody + esc(EVENT.name) + s.sBody2 + '</p>' +
+    '<div class="success-summary">' +
+      '<div class="row"><span class="k">' + s.sNickname + '</span><span class="v">' + esc(d.nickname) + '</span></div>' +
+      '<div class="row"><span class="k">' + s.sDiscord + '</span><span class="v">' + esc(d.discord) + '</span></div>' +
+      '<div class="row"><span class="k">' + s.sPhone + '</span><span class="v">' + esc(d.phone) + '</span></div>' +
+      (d.wechat ? '<div class="row"><span class="k">' + s.sWechat + '</span><span class="v">' + esc(d.wechat) + '</span></div>' : '') +
+      '<div class="row"><span class="k">' + s.sGalapal + '</span><span class="v">' + esc(d.galapal) + '</span></div>' +
+      '<div class="row"><span class="k">' + s.sPeak + '</span><span class="v">' + esc(d.peakMmr) + '</span></div>' +
+      '<div class="row"><span class="k">' + s.sCurrent + '</span><span class="v">' + esc(d.currentMmr) + '</span></div>' +
+      '<div class="row"><span class="k">' + s.sRoles + '</span><span class="v">' + esc(roleLabels||s.none) + '</span></div>' +
+      '<div class="row"><span class="k">' + s.sCaptain + '</span><span class="v">' + (d.captainWilling ? s.yes : s.no) + '</span></div>' +
+    '</div>' +
+  '</div>' +
+  '<div class="footer-note">' + s.footerNote2 + '</div>';
+}
+
+/* ---------- countdown ---------- */
+var countdownHandle = null;
+function startCountdown(){
+  clearInterval(countdownHandle);
+  var mount = document.getElementById('countdown-mount');
+  if(!mount) return;
+  function tick(){
+    var s = t();
+    var diff = EVENT.deadline.getTime() - Date.now();
+    if(diff <= 0){ mount.innerHTML = '<div class="countdown"><div class="unit"><div class="num">'+s.cd.closed+'</div></div></div>'; clearInterval(countdownHandle); return; }
+    var days = Math.floor(diff/86400000);
+    var hours = Math.floor(diff%86400000/3600000);
+    var mins = Math.floor(diff%3600000/60000);
+    var secs = Math.floor(diff%60000/1000);
+    mount.innerHTML = '<div class="countdown">' +
+      unit(days,s.cd.d) + unit(hours,s.cd.h) + unit(mins,s.cd.m) + unit(secs,s.cd.s) +
+    '</div>';
+  }
+  function unit(n,l){ return '<div class="unit"><div class="num">'+String(n).padStart(2,'0')+'</div><div class="lbl">'+l+'</div></div>'; }
+  tick();
+  countdownHandle = setInterval(tick, 1000);
+}
+
+/* ---------- draft snapshot (preserve input across language switch) ---------- */
+function snapshotDraft(){
+  var form = document.getElementById('reg-form');
+  if(!form) return;
+  state.draft = {
+    nickname: form.nickname.value,
+    discord: form.discord.value,
+    phone: form.phone.value,
+    wechat: form.wechat.value,
+    galapal: form.galapal.value,
+    steam: form.steam.value,
+    peakMmr: form.peakMmr.value,
+    currentMmr: form.currentMmr.value,
+    proof: form.proof.value,
+    notes: form.notes.value,
+    captainWilling: form.captainWilling.checked
+  };
+}
+
+/* ---------- form handling ---------- */
+function attachHandlers(){
+  document.querySelectorAll('[data-lang]').forEach(function(btn){
+    btn.addEventListener('click', function(){
+      if(!state.submitted) snapshotDraft();
+      state.lang = btn.dataset.lang;
+      render();
+    });
+  });
+
+  var form = document.getElementById('reg-form');
+  if(!form) return;
+
+  form.querySelectorAll('[data-role]').forEach(function(card){
+    card.addEventListener('click', function(){
+      var v = card.dataset.role;
+      var idx = state.roleOrder.indexOf(v);
+      if(idx===-1) state.roleOrder.push(v);
+      else state.roleOrder.splice(idx,1);
+      snapshotDraft();
+      render();
+    });
+  });
+  var resetBtn = document.getElementById('role-reset');
+  if(resetBtn) resetBtn.addEventListener('click', function(){ state.roleOrder = []; snapshotDraft(); render(); });
+
+  form.addEventListener('submit', function(e){
+    e.preventDefault();
+    var s = t();
+    var data = {
+      nickname: form.nickname.value.trim(),
+      discord: form.discord.value.trim(),
+      phone: form.phone.value.trim(),
+      wechat: form.wechat.value.trim(),
+      galapal: form.galapal.value.trim(),
+      steam: form.steam.value.trim(),
+      peakMmr: form.peakMmr.value.trim(),
+      currentMmr: form.currentMmr.value.trim(),
+      proof: form.proof.value.trim(),
+      roleOrder: state.roleOrder.slice(),
+      captainWilling: form.captainWilling.checked,
+      notes: form.notes.value.trim()
+    };
+
+    var errors = {};
+    if(!data.nickname) errors.nickname = 1;
+    if(!data.discord) errors.discord = 1;
+    if(!data.phone) errors.phone = 1;
+    if(!data.galapal) errors.galapal = 1;
+    if(!data.steam) errors.steam = 1;
+    if(!data.peakMmr) errors.peakMmr = 1;
+    if(!data.currentMmr) errors.currentMmr = 1;
+    if(data.roleOrder.length < 5) errors.roles = 1;
+
+    form.querySelectorAll('.field').forEach(function(f){ f.classList.remove('has-error'); });
+    var firstBad = null;
+    Object.keys(errors).forEach(function(key){
+      var f = form.querySelector('[data-field="'+key+'"]');
+      if(f){ f.classList.add('has-error'); if(!firstBad) firstBad = f; }
+    });
+    if(firstBad){ firstBad.scrollIntoView({behavior:'smooth', block:'center'}); return; }
+
+    submitRegistration(data);
+  });
+}
+
+function submitRegistration(data){
+  /* TODO: wire up real submission (Netlify Forms / Google Form proxy / artifact storage) — front-end only for now. */
+  console.log('registration payload (not yet persisted anywhere):', data);
+  state.submitted = data;
+  state.draft = {};
+  render();
+  window.scrollTo({top:0, behavior:'smooth'});
+}
+
+render();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,694 @@
+<!doctype html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GALA选人台</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Work+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ink-900:#0b0d13;
+  --ink-800:#151824;
+  --ink-750:#191d2b;
+  --ink-700:#212536;
+  --ink-600:#2c3145;
+  --ink-500:#3a4059;
+  --parchment:#ece7d6;
+  --parchment-dim:#a7a294;
+  --parchment-faint:#726e63;
+  --gold:#b43cf0;
+  --gold-bright:#d17dfa;
+  --ember:#4f6bef;
+  --ember-bright:#7b93ff;
+  --ok:#4f9d69;
+  --danger:#b23a48;
+  --t2:#b43cf0;
+  --t3:#5b8fa8;
+  --t4:#8b7bc4;
+  --t5:#7a8092;
+  --radius:14px;
+  --shadow:0 8px 28px rgba(0,0,0,0.45);
+  font-family:"Work Sans",sans-serif;
+}
+*{box-sizing:border-box;}
+html,body{margin:0;padding:0;}
+body{
+  background:radial-gradient(circle at 20% -10%, #1c2032 0%, var(--ink-900) 55%);
+  color:var(--parchment);
+  min-height:100vh;
+  -webkit-font-smoothing:antialiased;
+}
+#app{max-width:1680px;margin:0 auto;padding:28px 32px 64px;}
+h1,h2,h3{font-family:"Cinzel",serif;letter-spacing:0.02em;margin:0;}
+.mono{font-family:"JetBrains Mono",monospace;}
+button{font-family:"Work Sans",sans-serif;cursor:pointer;border:none;}
+a{color:var(--gold-bright);}
+::selection{background:var(--gold);color:var(--ink-900);}
+
+/* ---------- top bar ---------- */
+.topbar{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:18px 24px;margin-bottom:24px;
+  background:linear-gradient(180deg,var(--ink-750),var(--ink-800));
+  border:1px solid var(--ink-600);border-radius:var(--radius);box-shadow:var(--shadow);
+}
+.topbar .brand{display:flex;align-items:center;gap:14px;}
+.topbar .brand .badge{
+  width:44px;height:44px;border-radius:10px;
+  background:linear-gradient(135deg,var(--gold),#5b1a8a);
+  display:flex;align-items:center;justify-content:center;font-size:22px;
+  box-shadow:0 0 0 1px rgba(180,60,240,0.4), 0 4px 14px rgba(180,60,240,0.25);
+}
+.topbar h1{font-size:22px;color:var(--parchment);}
+.topbar .sub{color:var(--parchment-dim);font-size:13px;margin-top:2px;}
+.save-status{font-size:12px;color:var(--parchment-faint);display:flex;align-items:center;gap:8px;}
+.save-status .dot{width:8px;height:8px;border-radius:50%;background:var(--ok);}
+.save-status .dot.off{background:var(--parchment-faint);}
+.save-status .dot.busy{background:var(--gold-bright);animation:pulse 1s infinite;}
+@keyframes pulse{0%,100%{opacity:1;}50%{opacity:0.3;}}
+
+/* ---------- buttons ---------- */
+.btn{
+  padding:11px 20px;border-radius:10px;font-weight:600;font-size:14px;
+  background:var(--ink-600);color:var(--parchment);transition:transform .08s,background .15s;
+}
+.btn:hover{background:var(--ink-500);}
+.btn:active{transform:scale(0.97);}
+.btn-gold{background:linear-gradient(135deg,var(--gold-bright),var(--gold));color:#1a0a2e;box-shadow:0 4px 14px rgba(180,60,240,0.3);}
+.btn-gold:hover{filter:brightness(1.08);}
+.btn-ember{background:linear-gradient(135deg,var(--ember-bright),var(--ember));color:#150a30;}
+.btn-danger{background:transparent;color:var(--danger);border:1px solid rgba(178,58,72,0.5);}
+.btn-danger:hover{background:rgba(178,58,72,0.12);}
+.btn-ghost{background:transparent;color:var(--parchment-dim);border:1px solid var(--ink-600);}
+.btn-ghost:hover{color:var(--parchment);border-color:var(--ink-500);}
+.btn:disabled{opacity:0.35;cursor:not-allowed;}
+.btn-sm{padding:7px 14px;font-size:12.5px;border-radius:8px;}
+
+/* ---------- panels / cards ---------- */
+.panel{
+  background:var(--ink-800);border:1px solid var(--ink-600);border-radius:var(--radius);
+  padding:22px;box-shadow:var(--shadow);
+}
+.panel + .panel{margin-top:20px;}
+.panel h2{font-size:17px;color:var(--gold-bright);margin-bottom:4px;}
+.panel .hint{color:var(--parchment-dim);font-size:13px;margin-bottom:16px;}
+
+/* ---------- setup screen ---------- */
+.setup-grid{display:grid;grid-template-columns:1fr 1fr;gap:20px;}
+@media (max-width:1000px){.setup-grid{grid-template-columns:1fr;}}
+.field{margin-bottom:14px;}
+.field label{display:block;font-size:12.5px;color:var(--parchment-dim);margin-bottom:6px;font-weight:600;text-transform:uppercase;letter-spacing:0.04em;}
+input[type=text],input[type=number],textarea,select{
+  width:100%;padding:10px 12px;border-radius:8px;border:1px solid var(--ink-600);
+  background:var(--ink-750);color:var(--parchment);font-size:14px;font-family:inherit;
+}
+textarea{resize:vertical;font-family:"JetBrains Mono",monospace;font-size:13px;line-height:1.6;}
+input:focus,textarea:focus,select:focus{outline:2px solid var(--gold);outline-offset:1px;}
+.captain-row{display:grid;grid-template-columns:28px 1fr 1fr;gap:10px;align-items:center;margin-bottom:10px;}
+.captain-row .num{
+  width:28px;height:28px;border-radius:50%;background:var(--ink-700);color:var(--gold-bright);
+  display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;font-family:"JetBrains Mono",monospace;
+}
+.pool-preview{margin-top:14px;display:flex;flex-wrap:wrap;gap:14px;}
+.tier-count{
+  padding:8px 14px;border-radius:10px;background:var(--ink-750);border:1px solid var(--ink-600);
+  font-size:13px;display:flex;align-items:center;gap:8px;
+}
+.tier-dot{width:10px;height:10px;border-radius:50%;}
+.setup-actions{display:flex;gap:12px;margin-top:22px;justify-content:flex-end;flex-wrap:wrap;}
+.warn-box{background:rgba(178,58,72,0.12);border:1px solid rgba(178,58,72,0.4);color:#e8b3ba;padding:10px 14px;border-radius:8px;font-size:13px;margin-top:12px;}
+
+/* ---------- draft screen ---------- */
+.clock-banner{
+  display:flex;align-items:center;justify-content:space-between;gap:20px;flex-wrap:wrap;
+  padding:20px 26px;border-radius:var(--radius);margin-bottom:20px;
+  background:linear-gradient(120deg,rgba(79,107,239,0.18),rgba(180,60,240,0.10));
+  border:1px solid rgba(79,107,239,0.35);box-shadow:var(--shadow);
+}
+.clock-banner .on-clock{font-size:13px;color:var(--parchment-dim);text-transform:uppercase;letter-spacing:0.08em;margin-bottom:4px;}
+.clock-banner .team-name{font-family:"Cinzel",serif;font-size:32px;color:var(--gold-bright);}
+.clock-banner .round-info{font-size:13px;color:var(--parchment-dim);margin-top:4px;}
+.timer{display:flex;align-items:center;gap:14px;}
+.timer .digits{font-family:"JetBrains Mono",monospace;font-size:40px;font-weight:700;color:var(--parchment);min-width:110px;text-align:center;}
+.timer .digits.low{color:var(--danger);}
+.timer-controls{display:flex;gap:8px;}
+.progress-track{height:6px;border-radius:3px;background:var(--ink-700);overflow:hidden;margin-top:14px;}
+.progress-fill{height:100%;background:linear-gradient(90deg,var(--gold),var(--gold-bright));transition:width .3s;}
+
+.draft-layout{display:grid;grid-template-columns:1.55fr 1fr;gap:20px;align-items:start;}
+@media (max-width:1150px){.draft-layout{grid-template-columns:1fr;}}
+
+.tier-group{margin-bottom:18px;}
+.tier-group:last-child{margin-bottom:0;}
+.tier-group .tier-head{display:flex;align-items:center;gap:10px;margin-bottom:10px;}
+.tier-badge{
+  font-family:"JetBrains Mono",monospace;font-size:11px;font-weight:700;padding:3px 9px;border-radius:6px;
+  color:#0b0d13;letter-spacing:0.03em;
+}
+.tier-group .tier-label{font-size:13px;color:var(--parchment-dim);}
+.player-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;}
+.player-card{
+  background:var(--ink-750);border:1px solid var(--ink-600);border-radius:10px;padding:12px 14px;
+  cursor:pointer;transition:border-color .12s,transform .08s,background .12s;
+}
+.player-card:hover{border-color:var(--gold);transform:translateY(-2px);}
+.player-card.selected{border-color:var(--gold-bright);background:rgba(180,60,240,0.14);box-shadow:0 0 0 2px rgba(232,192,74,0.3);}
+.player-card .pname{font-size:14.5px;font-weight:600;color:var(--parchment);}
+.player-card .pnote{font-size:11.5px;color:var(--parchment-faint);margin-top:3px;}
+.empty-note{color:var(--parchment-faint);font-size:13px;padding:20px 0;text-align:center;}
+
+.confirm-bar{
+  position:sticky;bottom:14px;margin-top:18px;padding:16px 20px;border-radius:12px;
+  background:var(--ink-750);border:1px solid var(--gold);box-shadow:0 10px 30px rgba(0,0,0,0.55);
+  display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;
+}
+.confirm-bar .msg{font-size:15px;}
+.confirm-bar .msg b{color:var(--gold-bright);}
+.confirm-actions{display:flex;gap:10px;}
+
+.rosters{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;}
+@media (max-width:1400px) and (min-width:1151px){.rosters{grid-template-columns:1fr;}}
+@media (max-width:600px){.rosters{grid-template-columns:1fr;}}
+.team-card{
+  background:var(--ink-750);border:1px solid var(--ink-600);border-radius:12px;padding:14px 16px;
+  transition:border-color .15s,box-shadow .15s;
+}
+.team-card.active{border-color:var(--ember);box-shadow:0 0 0 2px rgba(79,107,239,0.35);}
+.team-card .tname{font-family:"Cinzel",serif;font-size:15px;color:var(--parchment);}
+.team-card .captain{font-size:11.5px;color:var(--gold-bright);margin-top:2px;}
+.team-card .roster-list{margin-top:10px;display:flex;flex-direction:column;gap:6px;}
+.roster-item{display:flex;align-items:center;gap:8px;font-size:12.5px;}
+.roster-item .pick-no{
+  font-family:"JetBrains Mono",monospace;font-size:10px;color:var(--ink-900);background:var(--parchment-dim);
+  width:16px;height:16px;border-radius:4px;display:flex;align-items:center;justify-content:center;flex-shrink:0;
+}
+.roster-item .rt{color:var(--parchment-faint);font-size:10.5px;margin-left:auto;}
+.roster-empty{color:var(--parchment-faint);font-size:11.5px;font-style:italic;}
+
+.side-controls{display:flex;gap:10px;margin-bottom:16px;flex-wrap:wrap;}
+
+/* ---------- results screen ---------- */
+.results-hero{text-align:center;padding:30px 20px;margin-bottom:26px;}
+.results-hero h1{font-size:34px;color:var(--gold-bright);}
+.results-hero p{color:var(--parchment-dim);margin-top:8px;}
+.results-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px;}
+.result-card{background:var(--ink-800);border:1px solid var(--ink-600);border-radius:var(--radius);padding:18px;box-shadow:var(--shadow);}
+.result-card h3{color:var(--parchment);font-size:17px;}
+.result-card .cap{color:var(--gold-bright);font-size:12px;margin-top:2px;margin-bottom:10px;}
+.result-card .roster-list{display:flex;flex-direction:column;gap:7px;}
+.results-actions{display:flex;gap:12px;justify-content:center;margin-top:26px;flex-wrap:wrap;}
+
+.footer-note{text-align:center;color:var(--parchment-faint);font-size:11.5px;margin-top:30px;line-height:1.7;}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+(function boot(STATE_INIT){
+"use strict";
+
+var STATE = STATE_INIT;
+var UI = { selectedPlayerId:null, timerSeconds:60, timerRunning:false, timerHandle:null, saveState:'idle' };
+var artifactApi = null, downloadsApi = null;
+
+var TIER_META = {
+  T2:{color:'var(--t2)', label:'T2 档'},
+  T3:{color:'var(--t3)', label:'T3 档'},
+  T4:{color:'var(--t4)', label:'T4 档'},
+  T5:{color:'var(--t5)', label:'T5 档'}
+};
+var TIER_ORDER = ['T2','T3','T4','T5'];
+
+/* ---------------- persistence ---------------- */
+
+var SHELL_TOP_STR = '<!doctype html>\n<html lang="zh">\n<head>\n<meta charset="UTF-8">\n<meta name="viewport" content="width=device-width, initial-scale=1.0">\n<title>GALA选人台</title>\n<link rel="preconnect" href="https://fonts.googleapis.com">\n<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>\n<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Work+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet">\n<style>\n' + document.querySelector('style').textContent + '\n</style>\n</head>\n<body>\n<div id="app"></div>\n';
+
+function uid(prefix){ return prefix + '_' + Math.random().toString(36).slice(2,9) + Date.now().toString(36).slice(-4); }
+
+function cloneState(){ return JSON.parse(JSON.stringify(STATE)); }
+
+function persist(mutFn){
+  var next = cloneState();
+  mutFn(next);
+  STATE = next;
+  render();
+  saveRemote();
+}
+
+function setSaveIndicator(s){ UI.saveState = s; var el = document.getElementById('save-dot'); var lbl = document.getElementById('save-label'); if(!el) return;
+  el.className = 'dot' + (s==='busy'?' busy':(s==='offline'?' off':''));
+  lbl.textContent = s==='busy' ? '正在保存…' : (s==='offline' ? '未连接云端保存（本地仍可用）' : '已保存');
+}
+
+var saveTimer = null;
+function saveRemote(){
+  if(!artifactApi){ setSaveIndicator('offline'); return; }
+  setSaveIndicator('busy');
+  clearTimeout(saveTimer);
+  saveTimer = setTimeout(function(){
+    var html = buildFullHTML(STATE);
+    artifactApi.publish(html).then(function(){
+      /* view reloads automatically on success */
+    }).catch(function(err){
+      console.warn('publish failed', err);
+      setSaveIndicator('offline');
+    });
+  }, 300);
+}
+
+function buildFullHTML(state){
+  var stateJson = JSON.stringify(state).replace(/</g,'\\u003c');
+  var scriptSrc = '(' + boot.toString() + ')(' + stateJson + ');';
+  return SHELL_TOP_STR + '<script>' + scriptSrc + '<' + '/script>\n</body>\n</html>';
+}
+
+/* ---------------- init ---------------- */
+
+function initCapabilities(){
+  if(window.claude && typeof window.claude.use === 'function'){
+    window.claude.use('artifact').then(function(api){ artifactApi = api; setSaveIndicator(api?'idle':'offline'); }).catch(function(){ setSaveIndicator('offline'); });
+    window.claude.use('downloads').then(function(api){ downloadsApi = api; }).catch(function(){});
+  } else {
+    setSaveIndicator('offline');
+  }
+}
+
+/* ---------------- draft order ---------------- */
+
+function shuffle(arr){
+  var a = arr.slice();
+  for(var i=a.length-1;i>0;i--){ var j = Math.floor(Math.random()*(i+1)); var t=a[i]; a[i]=a[j]; a[j]=t; }
+  return a;
+}
+
+function buildOrder(captainIds, poolCount){
+  var rounds = Math.ceil(poolCount / captainIds.length);
+  var order = [];
+  for(var r=0;r<rounds;r++){
+    var seq = (r % 2 === 0) ? captainIds.slice() : captainIds.slice().reverse();
+    order = order.concat(seq);
+  }
+  return order.slice(0, poolCount);
+}
+
+/* ---------------- render root ---------------- */
+
+function render(){
+  var app = document.getElementById('app');
+  if(STATE.phase === 'setup') app.innerHTML = renderSetup();
+  else if(STATE.phase === 'drafting') app.innerHTML = renderDraft();
+  else app.innerHTML = renderResults();
+  attachHandlers();
+}
+
+function esc(s){ return String(s==null?'':s).replace(/[&<>"']/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
+
+/* ---------------- topbar (shared) ---------------- */
+
+function topbarHTML(){
+  return '' +
+  '<div class="topbar">' +
+    '<div class="brand">' +
+      '<div class="badge">⚔️</div>' +
+      '<div><h1>' + esc(STATE.eventName) + '</h1><div class="sub">GALA Esports \u00d7 DJHebei · Dota 2 Draft LAN · 现场选人控制台</div></div>' +
+    '</div>' +
+    '<div class="save-status"><span class="dot" id="save-dot"></span><span id="save-label">尚未连接</span></div>' +
+  '</div>';
+}
+
+/* ---------------- setup screen ---------------- */
+
+function renderSetup(){
+  var captains = STATE.captains;
+  var rows = captains.map(function(c,i){
+    return '<div class="captain-row">' +
+      '<div class="num">' + (i+1) + '</div>' +
+      '<input type="text" data-cap-name="'+i+'" placeholder="队长昵称" value="'+esc(c.name)+'">' +
+      '<input type="text" data-cap-team="'+i+'" placeholder="战队名（留空自动生成）" value="'+esc(c.teamName)+'">' +
+    '</div>';
+  }).join('');
+
+  var poolCounts = TIER_ORDER.map(function(t){
+    var n = STATE.pool.filter(function(p){ return p.tier===t; }).length;
+    return '<div class="tier-count"><span class="tier-dot" style="background:'+TIER_META[t].color+'"></span>'+TIER_META[t].label+': <b class="mono">'+n+'</b> 人</div>';
+  }).join('');
+
+  var namedCaptains = captains.filter(function(c){return c.name.trim();}).length;
+  var canStart = namedCaptains===8 && STATE.pool.length>0;
+  var warn = '';
+  if(namedCaptains<8) warn += '<div class="warn-box">还需要填写 ' + (8-namedCaptains) + ' 位队长（共需 8 位，对应 T1）。</div>';
+  if(STATE.pool.length===0) warn += '<div class="warn-box">选手名单为空，请先在下方粘贴 T2–T5 名单并点击"解析名单"。</div>';
+
+  return topbarHTML() +
+  '<div class="panel">' +
+    '<h2>活动信息</h2>' +
+    '<div class="field"><label>活动名称</label><input type="text" id="event-name" value="'+esc(STATE.eventName)+'"></div>' +
+  '</div>' +
+  '<div class="panel">' +
+    '<h2>八位队长（T1）</h2>' +
+    '<div class="hint">按报名水平最高的 8 人填写，顺序将用于生成蛇形选人顺序（可用下方按钮打乱）。</div>' +
+    rows +
+    '<div style="margin-top:10px;"><button class="btn btn-ghost btn-sm" id="shuffle-captains">🎲 随机打乱队长顺序（抽签）</button></div>' +
+  '</div>' +
+  '<div class="panel">' +
+    '<h2>候选选手名单（T2–T5）</h2>' +
+    '<div class="hint">每行一位选手，格式：<span class="mono">姓名,分档</span>（分档填 T2 / T3 / T4 / T5），例如：<span class="mono">森宝宝,T2</span>。也可以加第三列备注（如位置/MMR），如 <span class="mono">森宝宝,T2,核心位</span>。</div>' +
+    '<textarea id="pool-input" rows="10" placeholder="森宝宝,T2,核心位&#10;老张,T3&#10;小明,T4&#10;...">'+esc(STATE.poolRaw||'')+'</textarea>' +
+    '<div style="margin-top:12px;"><button class="btn btn-gold btn-sm" id="parse-pool">解析名单</button></div>' +
+    (STATE.pool.length? '<div class="pool-preview">'+poolCounts+'</div>' : '') +
+  '</div>' +
+  warn +
+  '<div class="setup-actions">' +
+    '<button class="btn btn-ember" id="start-draft" '+(canStart?'':'disabled')+'>开始选人 →</button>' +
+  '</div>' +
+  '<div class="footer-note">提示：进入选人阶段后名单会锁定；如需修改可在选人页面点击"返回设置"（会保留已完成的选人记录）。</div>';
+}
+
+/* ---------------- draft screen ---------------- */
+
+function currentTeamId(){
+  return STATE.order[STATE.currentPick];
+}
+function teamById(id){
+  return STATE.captains.find(function(c){ return c.id===id; });
+}
+function poolAvailable(){
+  return STATE.pool.filter(function(p){ return !p.pickedBy; });
+}
+
+function renderDraft(){
+  var total = STATE.order.length;
+  var done = STATE.currentPick;
+  var pct = total? Math.round(done/total*100) : 0;
+  var curId = currentTeamId();
+  var curTeam = curId ? teamById(curId) : null;
+  var roundNo = curId ? Math.floor(done / STATE.captains.length) + 1 : null;
+  var totalRounds = Math.ceil(total / STATE.captains.length);
+
+  var banner = '<div class="clock-banner">' +
+    '<div>' +
+      '<div class="on-clock">' + (curTeam? 'On The Clock' : '选人已完成') + '</div>' +
+      '<div class="team-name">' + (curTeam? esc(curTeam.teamName) : '🎉 全部选人结束') + '</div>' +
+      (curTeam? '<div class="round-info">第 '+roundNo+' / '+totalRounds+' 轮 · 第 '+(done+1)+' / '+total+' 顺位 · 队长 '+esc(curTeam.name)+'</div>' : '') +
+    '</div>' +
+    (curTeam? ('<div class="timer">' +
+      '<div class="digits '+(UI.timerSeconds<=10?'low':'')+' mono" id="timer-digits">'+fmtTime(UI.timerSeconds)+'</div>' +
+      '<div class="timer-controls">' +
+        '<button class="btn btn-sm btn-ghost" id="timer-toggle">'+(UI.timerRunning?'暂停':'开始')+'</button>' +
+        '<button class="btn btn-sm btn-ghost" id="timer-reset">重置60s</button>' +
+      '</div></div>') : '') +
+  '</div>' +
+  '<div class="progress-track"><div class="progress-fill" style="width:'+pct+'%"></div></div>';
+
+  var poolHTML;
+  var avail = poolAvailable();
+  if(avail.length===0){
+    poolHTML = '<div class="empty-note">候选池已空 — 所有选手均已被选走。</div>';
+  } else {
+    poolHTML = TIER_ORDER.map(function(t){
+      var items = avail.filter(function(p){ return p.tier===t; });
+      if(!items.length) return '';
+      var cards = items.map(function(p){
+        var sel = UI.selectedPlayerId===p.id ? ' selected' : '';
+        return '<div class="player-card'+sel+'" data-player="'+p.id+'">' +
+          '<div class="pname">'+esc(p.name)+'</div>' +
+          (p.note? '<div class="pnote">'+esc(p.note)+'</div>' : '') +
+        '</div>';
+      }).join('');
+      return '<div class="tier-group">' +
+        '<div class="tier-head"><span class="tier-badge" style="background:'+TIER_META[t].color+'">'+t+'</span><span class="tier-label">'+items.length+' 人待选</span></div>' +
+        '<div class="player-grid">'+cards+'</div>' +
+      '</div>';
+    }).join('');
+  }
+
+  var confirmBar = '';
+  if(UI.selectedPlayerId && curTeam){
+    var p = STATE.pool.find(function(x){return x.id===UI.selectedPlayerId;});
+    if(p){
+      confirmBar = '<div class="confirm-bar">' +
+        '<div class="msg">确认将 <b>'+esc(p.name)+'</b>（'+p.tier+'）分配给 <b>'+esc(curTeam.teamName)+'</b>？</div>' +
+        '<div class="confirm-actions">' +
+          '<button class="btn btn-ghost btn-sm" id="cancel-pick">取消</button>' +
+          '<button class="btn btn-gold btn-sm" id="confirm-pick">确认选人</button>' +
+        '</div>' +
+      '</div>';
+    }
+  }
+
+  var rosterCards = STATE.captains.map(function(c){
+    var picks = STATE.pool.filter(function(p){ return p.pickedBy===c.id; }).sort(function(a,b){return a.pickOrder-b.pickOrder;});
+    var active = curId===c.id ? ' active' : '';
+    var items = picks.length ? picks.map(function(p){
+      return '<div class="roster-item"><span class="pick-no mono">'+p.pickOrder+'</span><span>'+esc(p.name)+'</span><span class="rt">'+p.tier+'</span></div>';
+    }).join('') : '<div class="roster-empty">暂无选人</div>';
+    return '<div class="team-card'+active+'">' +
+      '<div class="tname">'+esc(c.teamName)+'</div>' +
+      '<div class="captain">队长 · '+esc(c.name)+' <span style="color:var(--t2)">T1</span></div>' +
+      '<div class="roster-list">'+items+'</div>' +
+    '</div>';
+  }).join('');
+
+  var sideControls = '<div class="side-controls">' +
+    '<button class="btn btn-danger btn-sm" id="undo-pick" '+(STATE.pickLog.length?'':'disabled')+'>↺ 撤销上一步</button>' +
+    '<button class="btn btn-ghost btn-sm" id="back-to-setup">← 返回设置</button>' +
+  '</div>';
+
+  return topbarHTML() + banner +
+  '<div class="draft-layout">' +
+    '<div class="panel"><h2>候选选手池</h2>' + poolHTML + confirmBar + '</div>' +
+    '<div>' + sideControls + '<div class="rosters">' + rosterCards + '</div></div>' +
+  '</div>' +
+  '<div class="footer-note">单机投影模式：本页面由现场运营在一台设备上操作，所有人观看投影画面即可，无需各自登录同步。</div>';
+}
+
+function fmtTime(s){ var m = Math.floor(s/60); var ss = s%60; return (m<10?'0':'')+m+':'+(ss<10?'0':'')+ss; }
+
+/* ---------------- results screen ---------------- */
+
+function renderResults(){
+  var cards = STATE.captains.map(function(c){
+    var picks = STATE.pool.filter(function(p){ return p.pickedBy===c.id; }).sort(function(a,b){return a.pickOrder-b.pickOrder;});
+    var items = '<div class="roster-item"><span class="pick-no mono">C</span><span>'+esc(c.name)+'</span><span class="rt">T1 · 队长</span></div>' +
+      picks.map(function(p){
+        return '<div class="roster-item"><span class="pick-no mono">'+p.pickOrder+'</span><span>'+esc(p.name)+'</span><span class="rt">'+p.tier+'</span></div>';
+      }).join('');
+    return '<div class="result-card"><h3>'+esc(c.teamName)+'</h3><div class="cap">队长：'+esc(c.name)+'</div><div class="roster-list">'+items+'</div></div>';
+  }).join('');
+
+  return topbarHTML() +
+  '<div class="results-hero"><h1>🏆 选人结束</h1><p>共 '+STATE.captains.length+' 支战队 · '+STATE.pool.length+' 名候选选手已全部分配</p></div>' +
+  '<div class="results-grid">' + cards + '</div>' +
+  '<div class="results-actions">' +
+    '<button class="btn btn-gold" id="export-csv">⬇ 导出 CSV（用于赛后数据表）</button>' +
+    '<button class="btn btn-ghost" id="copy-text">📋 复制为文本</button>' +
+    '<button class="btn btn-danger" id="reset-all">重新开始（清空全部）</button>' +
+  '</div>' +
+  '<div class="footer-note">导出的 CSV 建议直接导入赛后数据统计表，作为战队名单与选人顺位的原始记录。</div>';
+}
+
+/* ---------------- event handlers ---------------- */
+
+function attachHandlers(){
+  var app = document.getElementById('app');
+
+  if(STATE.phase==='setup'){
+    var evName = document.getElementById('event-name');
+    if(evName) evName.addEventListener('change', function(){ persist(function(s){ s.eventName = evName.value; }); });
+
+    app.querySelectorAll('[data-cap-name]').forEach(function(inp){
+      inp.addEventListener('change', function(){
+        var i = +inp.dataset.capName;
+        persist(function(s){ s.captains[i].name = inp.value; if(!s.captains[i].teamName) s.captains[i].teamName = inp.value ? ('Team '+inp.value) : ''; });
+      });
+    });
+    app.querySelectorAll('[data-cap-team]').forEach(function(inp){
+      inp.addEventListener('change', function(){
+        var i = +inp.dataset.capTeam;
+        persist(function(s){ s.captains[i].teamName = inp.value; });
+      });
+    });
+
+    var shuffleBtn = document.getElementById('shuffle-captains');
+    if(shuffleBtn) shuffleBtn.addEventListener('click', function(){
+      persist(function(s){ s.captains = shuffle(s.captains); });
+    });
+
+    var parseBtn = document.getElementById('parse-pool');
+    if(parseBtn) parseBtn.addEventListener('click', function(){
+      var raw = document.getElementById('pool-input').value;
+      var lines = raw.split('\n').map(function(l){return l.trim();}).filter(Boolean);
+      var pool = [];
+      var bad = [];
+      lines.forEach(function(line){
+        var parts = line.split(',').map(function(x){return x.trim();});
+        var name = parts[0], tier = (parts[1]||'').toUpperCase(), note = parts[2]||'';
+        if(!name || TIER_ORDER.indexOf(tier)===-1){ bad.push(line); return; }
+        pool.push({ id: uid('p'), name:name, tier:tier, note:note, pickedBy:null, pickOrder:null });
+      });
+      if(bad.length){ alert('以下行无法识别（格式应为 姓名,分档），已跳过：\n' + bad.join('\n')); }
+      persist(function(s){ s.pool = pool; s.poolRaw = raw; });
+    });
+
+    var startBtn = document.getElementById('start-draft');
+    if(startBtn) startBtn.addEventListener('click', function(){
+      persist(function(s){
+        s.captains.forEach(function(c,i){ if(!c.teamName) c.teamName = 'Team ' + (c.name || (i+1)); if(!c.id) c.id = uid('cap'); });
+        s.order = buildOrder(s.captains.map(function(c){return c.id;}), s.pool.length);
+        s.currentPick = 0;
+        s.pickLog = [];
+        s.phase = 'drafting';
+      });
+    });
+  }
+
+  if(STATE.phase==='drafting'){
+    app.querySelectorAll('[data-player]').forEach(function(card){
+      card.addEventListener('click', function(){
+        UI.selectedPlayerId = (UI.selectedPlayerId===card.dataset.player) ? null : card.dataset.player;
+        render();
+      });
+    });
+    var cancelBtn = document.getElementById('cancel-pick');
+    if(cancelBtn) cancelBtn.addEventListener('click', function(){ UI.selectedPlayerId=null; render(); });
+
+    var confirmBtn = document.getElementById('confirm-pick');
+    if(confirmBtn) confirmBtn.addEventListener('click', function(){
+      var teamId = currentTeamId();
+      var playerId = UI.selectedPlayerId;
+      persist(function(s){
+        var p = s.pool.find(function(x){return x.id===playerId;});
+        p.pickedBy = teamId;
+        p.pickOrder = s.currentPick + 1;
+        s.pickLog.push({ playerId:playerId, teamId:teamId, at: Date.now() });
+        s.currentPick += 1;
+        if(s.currentPick >= s.order.length) s.phase = 'done';
+      });
+      UI.selectedPlayerId = null;
+      resetTimer();
+    });
+
+    var undoBtn = document.getElementById('undo-pick');
+    if(undoBtn) undoBtn.addEventListener('click', function(){
+      persist(function(s){
+        var last = s.pickLog.pop();
+        if(!last) return;
+        var p = s.pool.find(function(x){return x.id===last.playerId;});
+        p.pickedBy = null; p.pickOrder = null;
+        s.currentPick = Math.max(0, s.currentPick - 1);
+        s.phase = 'drafting';
+      });
+    });
+
+    var backBtn = document.getElementById('back-to-setup');
+    if(backBtn) backBtn.addEventListener('click', function(){
+      if(confirm('返回设置页面不会清除已选记录，但可以修改队长/名单。确定返回？')){
+        persist(function(s){ s.phase='setup'; });
+      }
+    });
+
+    var toggleBtn = document.getElementById('timer-toggle');
+    if(toggleBtn) toggleBtn.addEventListener('click', function(){
+      UI.timerRunning = !UI.timerRunning;
+      if(UI.timerRunning) runTimer(); else clearInterval(UI.timerHandle);
+      render();
+    });
+    var resetBtn = document.getElementById('timer-reset');
+    if(resetBtn) resetBtn.addEventListener('click', function(){ resetTimer(); render(); });
+  }
+
+  if(STATE.phase==='done'){
+    var exportBtn = document.getElementById('export-csv');
+    if(exportBtn) exportBtn.addEventListener('click', doExportCSV);
+    var copyBtn = document.getElementById('copy-text');
+    if(copyBtn) copyBtn.addEventListener('click', doCopyText);
+    var resetAllBtn = document.getElementById('reset-all');
+    if(resetAllBtn) resetAllBtn.addEventListener('click', function(){
+      if(confirm('这将清空所有队长、名单与选人记录，且无法恢复。确定要重新开始吗？')){
+        persist(function(s){
+          s.phase='setup'; s.captains = defaultCaptains(); s.pool=[]; s.poolRaw=''; s.order=[]; s.currentPick=0; s.pickLog=[];
+        });
+      }
+    });
+  }
+}
+
+function resetTimer(){ UI.timerSeconds = 60; UI.timerRunning=false; clearInterval(UI.timerHandle); }
+function runTimer(){
+  clearInterval(UI.timerHandle);
+  UI.timerHandle = setInterval(function(){
+    UI.timerSeconds = Math.max(0, UI.timerSeconds-1);
+    var d = document.getElementById('timer-digits');
+    if(d){ d.textContent = fmtTime(UI.timerSeconds); if(UI.timerSeconds<=10) d.classList.add('low'); }
+    if(UI.timerSeconds===0){ UI.timerRunning=false; clearInterval(UI.timerHandle); }
+  }, 1000);
+}
+
+function buildCSVRows(){
+  var rows = [['Team','Captain','PickOrder','PlayerName','Tier']];
+  STATE.captains.forEach(function(c){
+    rows.push([c.teamName, c.name, '0(队长)', c.name, 'T1']);
+    STATE.pool.filter(function(p){return p.pickedBy===c.id;}).sort(function(a,b){return a.pickOrder-b.pickOrder;}).forEach(function(p){
+      rows.push([c.teamName, c.name, String(p.pickOrder), p.name, p.tier]);
+    });
+  });
+  return rows;
+}
+
+function toCSV(rows){
+  return rows.map(function(r){
+    return r.map(function(cell){
+      var s = String(cell==null?'':cell);
+      if(/[",\n]/.test(s)) s = '"' + s.replace(/"/g,'""') + '"';
+      return s;
+    }).join(',');
+  }).join('\n');
+}
+
+function doExportCSV(){
+  var csv = '﻿' + toCSV(buildCSVRows());
+  if(downloadsApi){
+    downloadsApi.save({ filename:'gala-draft-results.csv', data: csv }).catch(function(err){
+      if(err && err.code==='extension_not_enabled'){
+        downloadsApi.save({ filename:'gala-draft-results.txt', data: csv }).catch(function(){});
+      }
+    });
+  } else {
+    alert('当前环境不支持文件下载，请使用"复制为文本"功能。');
+  }
+}
+function doCopyText(){
+  var lines = [STATE.eventName, ''];
+  STATE.captains.forEach(function(c){
+    lines.push('【'+c.teamName+'】队长：'+c.name);
+    STATE.pool.filter(function(p){return p.pickedBy===c.id;}).sort(function(a,b){return a.pickOrder-b.pickOrder;}).forEach(function(p){
+      lines.push('  '+p.pickOrder+'. '+p.name+' ('+p.tier+')');
+    });
+    lines.push('');
+  });
+  var text = lines.join('\n');
+  if(navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(text).catch(function(){});
+  }
+}
+
+function defaultCaptains(){
+  var arr = [];
+  for(var i=0;i<8;i++) arr.push({ id: uid('cap'), name:'', teamName:'' });
+  return arr;
+}
+
+/* ---------------- boot ---------------- */
+
+if(!STATE || !STATE.captains){
+  STATE = { eventName:'GALA Esports Dota 2 Draft LAN — 2026年9月12日', captains:defaultCaptains(), pool:[], poolRaw:'', order:[], currentPick:0, pickLog:[], phase:'setup' };
+}
+initCapabilities();
+render();
+
+})({ "eventName": "GALA Esports Dota 2 Draft LAN — 2026年9月12日", "captains": [{"id":"cap0","name":"","teamName":""},{"id":"cap1","name":"","teamName":""},{"id":"cap2","name":"","teamName":""},{"id":"cap3","name":"","teamName":""},{"id":"cap4","name":"","teamName":""},{"id":"cap5","name":"","teamName":""},{"id":"cap6","name":"","teamName":""},{"id":"cap7","name":"","teamName":""}], "pool": [], "poolRaw":"", "order": [], "currentPick": 0, "pickLog": [], "phase": "setup" });
+</script>
+</body>
+</html>

@@ -1,0 +1,465 @@
+<!doctype html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GALA战力核实台</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Work+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ink-900:#0b0d13; --ink-800:#151824; --ink-750:#191d2b; --ink-700:#212536; --ink-600:#2c3145; --ink-500:#3a4059;
+  --parchment:#ece7d6; --parchment-dim:#a7a294; --parchment-faint:#726e63;
+  --gold:#b43cf0; --gold-bright:#d17dfa; --ember:#4f6bef; --ember-bright:#7b93ff;
+  --ok:#4f9d69; --danger:#b23a48; --info:#5b8fa8; --warn:#c98a27;
+  --radius:14px; --shadow:0 8px 28px rgba(0,0,0,0.45);
+  font-family:"Work Sans",sans-serif;
+}
+*{box-sizing:border-box;}
+html,body{margin:0;padding:0;}
+body{background:radial-gradient(circle at 20% -10%, #1c2032 0%, var(--ink-900) 55%);color:var(--parchment);min-height:100vh;-webkit-font-smoothing:antialiased;}
+#app{max-width:1200px;margin:0 auto;padding:28px 24px 70px;}
+h1,h2,h3{font-family:"Cinzel",serif;letter-spacing:0.02em;margin:0;}
+.mono{font-family:"JetBrains Mono",monospace;}
+button{font-family:"Work Sans",sans-serif;cursor:pointer;border:none;}
+a{color:var(--gold-bright);}
+
+.topbar{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:18px 24px;margin-bottom:24px;background:linear-gradient(180deg,var(--ink-750),var(--ink-800));border:1px solid var(--ink-600);border-radius:var(--radius);box-shadow:var(--shadow);flex-wrap:wrap;}
+.topbar .brand{display:flex;align-items:center;gap:14px;}
+.topbar .badge{width:44px;height:44px;border-radius:10px;background:linear-gradient(135deg,var(--gold),#5b1a8a);display:flex;align-items:center;justify-content:center;font-size:22px;flex-shrink:0;}
+.topbar h1{font-size:21px;}
+.topbar .sub{color:var(--parchment-dim);font-size:12.5px;margin-top:2px;}
+
+.panel{background:var(--ink-800);border:1px solid var(--ink-600);border-radius:var(--radius);padding:24px;box-shadow:var(--shadow);}
+.panel + .panel{margin-top:18px;}
+.panel h2{font-size:16px;color:var(--gold-bright);margin-bottom:6px;}
+.panel .hint{color:var(--parchment-dim);font-size:12.5px;margin-bottom:16px;line-height:1.6;}
+
+textarea{width:100%;padding:12px 14px;border-radius:9px;border:1px solid var(--ink-600);background:var(--ink-750);color:var(--parchment);font-size:13px;font-family:"JetBrains Mono",monospace;line-height:1.7;resize:vertical;min-height:140px;}
+textarea:focus{outline:none;border-color:var(--gold);box-shadow:0 0 0 3px rgba(180,60,240,0.15);}
+input[type=text]{width:100%;padding:11px 13px;border-radius:9px;border:1px solid var(--ink-600);background:var(--ink-750);color:var(--parchment);font-size:14px;font-family:inherit;}
+input:focus{outline:none;border-color:var(--gold);box-shadow:0 0 0 3px rgba(180,60,240,0.15);}
+
+.btn{padding:11px 22px;border-radius:9px;font-weight:600;font-size:14px;background:linear-gradient(135deg,var(--gold-bright),var(--gold));color:#1a0a2e;white-space:nowrap;}
+.btn:hover{filter:brightness(1.06);}
+.btn:disabled{opacity:0.5;cursor:not-allowed;}
+.btn-ghost{background:transparent;color:var(--parchment-dim);border:1px solid var(--ink-600);}
+.btn-ghost:hover{color:var(--parchment);border-color:var(--ink-500);}
+.btn-sm{padding:8px 16px;font-size:12.5px;border-radius:8px;}
+.actions-row{display:flex;gap:10px;margin-top:14px;flex-wrap:wrap;align-items:center;}
+
+.status-msg{padding:12px 15px;border-radius:10px;font-size:13px;margin-top:14px;}
+.status-msg.error{background:rgba(178,58,72,0.14);border:1px solid rgba(178,58,72,0.4);color:#e8b3ba;}
+.status-msg.info{background:rgba(91,143,168,0.1);border:1px solid rgba(91,143,168,0.3);color:var(--parchment-dim);}
+
+.progress-wrap{margin-top:16px;}
+.progress-track{height:8px;border-radius:4px;background:var(--ink-700);overflow:hidden;}
+.progress-fill{height:100%;background:linear-gradient(90deg,var(--gold),var(--gold-bright));transition:width .3s;}
+.progress-label{font-size:12px;color:var(--parchment-dim);margin-top:8px;font-family:"JetBrains Mono",monospace;}
+
+.summary-table{width:100%;border-collapse:collapse;font-size:13px;}
+.summary-table th,.summary-table td{padding:11px 12px;text-align:left;border-bottom:1px solid var(--ink-700);vertical-align:middle;}
+.summary-table th{color:var(--parchment-faint);font-weight:600;font-size:11px;text-transform:uppercase;letter-spacing:0.03em;}
+.summary-table tbody tr{cursor:pointer;transition:background .1s;}
+.summary-table tbody tr:hover{background:var(--ink-750);}
+.name-cell{font-weight:600;}
+.gap-flag{display:inline-flex;align-items:center;gap:5px;padding:3px 9px;border-radius:999px;font-size:11px;font-weight:700;}
+.gap-flag.ok{background:rgba(79,157,105,0.15);color:var(--ok);}
+.gap-flag.warn{background:rgba(201,138,39,0.15);color:var(--warn);}
+.gap-flag.danger{background:rgba(178,58,72,0.15);color:#e8b3ba;}
+.gap-flag.unknown{background:var(--ink-700);color:var(--parchment-faint);}
+.status-pill{font-size:11px;padding:3px 9px;border-radius:999px;background:var(--ink-700);color:var(--parchment-faint);}
+.status-pill.loading{color:var(--gold-bright);}
+.status-pill.error{color:#e8b3ba;}
+.expand-arrow{color:var(--parchment-faint);font-size:11px;}
+
+.detail-row td{background:var(--ink-750);padding:20px 22px;}
+.profile-head{display:flex;align-items:center;gap:16px;margin-bottom:18px;flex-wrap:wrap;}
+.profile-head img{width:52px;height:52px;border-radius:9px;border:1px solid var(--ink-600);}
+.profile-head .name{font-size:16px;font-weight:700;}
+.profile-head .id{font-size:11.5px;color:var(--parchment-faint);margin-top:2px;}
+.rank-badge{display:inline-flex;align-items:center;gap:7px;padding:6px 13px;border-radius:999px;background:var(--ink-800);border:1px solid var(--gold);font-size:12.5px;font-weight:600;color:var(--gold-bright);margin-top:6px;}
+
+.stat-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:18px;}
+@media (max-width:700px){.stat-grid{grid-template-columns:repeat(2,1fr);}}
+.stat-card{background:var(--ink-800);border:1px solid var(--ink-600);border-radius:9px;padding:12px;text-align:center;}
+.stat-card .num{font-family:"JetBrains Mono",monospace;font-size:17px;font-weight:700;}
+.stat-card .lbl{font-size:10.5px;color:var(--parchment-faint);margin-top:3px;}
+
+.hero-pool{display:flex;flex-wrap:wrap;gap:7px;margin-bottom:18px;}
+.hero-chip{padding:6px 11px;border-radius:8px;background:var(--ink-800);border:1px solid var(--ink-600);font-size:12px;display:flex;gap:7px;align-items:center;}
+.hero-chip b{color:var(--gold-bright);font-family:"JetBrains Mono",monospace;}
+
+.mini-table{width:100%;border-collapse:collapse;font-size:12px;}
+.mini-table th,.mini-table td{padding:6px 9px;text-align:left;border-bottom:1px solid var(--ink-700);}
+.mini-table th{color:var(--parchment-faint);font-weight:600;font-size:10.5px;text-transform:uppercase;}
+.mini-table td.win{color:var(--ok);font-weight:600;}
+.mini-table td.loss{color:var(--danger);font-weight:600;}
+.mini-wrap{max-height:300px;overflow-y:auto;border-radius:8px;border:1px solid var(--ink-700);}
+.mini-wrap table{margin:0;}
+.mini-wrap thead th{position:sticky;top:0;background:var(--ink-800);}
+
+.note-box{background:rgba(91,143,168,0.1);border:1px solid rgba(91,143,168,0.3);border-radius:10px;padding:11px 15px;font-size:12px;color:var(--parchment-dim);line-height:1.6;margin-bottom:16px;}
+.footer-note{text-align:center;color:var(--parchment-faint);font-size:11.5px;margin-top:30px;line-height:1.8;}
+.empty-note{text-align:center;color:var(--parchment-faint);font-size:13px;padding:30px 0;}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+(function(){
+"use strict";
+
+var RANK_MEDAL = {1:'先锋 Herald',2:'卫士 Guardian',3:'中军 Crusader',4:'统帅 Archon',5:'传奇 Legend',6:'万古 Ancient',7:'神圣 Divine',8:'冠绝 Immortal'};
+var heroMap = null;
+var downloadsApi = null;
+if(window.claude && typeof window.claude.use === 'function'){
+  window.claude.use('downloads').then(function(api){ downloadsApi = api; }).catch(function(){});
+}
+
+var state = {
+  rawList: '',
+  players: [],      // {nickname, claimedRaw, rawSteamInput, accountId, status, error, result, expanded}
+  running: false,
+  progress: {done:0, total:0}
+};
+
+function decodeRank(tier){
+  if(tier==null) return null;
+  var medal = Math.floor(tier/10), star = tier%10;
+  if(!RANK_MEDAL[medal]) return null;
+  if(medal===8) return RANK_MEDAL[8];
+  return RANK_MEDAL[medal] + ' ' + star;
+}
+
+var MMR_PER_STAR = 154, STARS_PER_MEDAL = 5, TOTAL_STARS = 40; // 通用近似换算表，非 Valve 官方精确数值，仅供参考
+
+function mmrToTier(mmr){
+  if(mmr==null || isNaN(mmr)) return null;
+  mmr = Math.max(0, mmr);
+  if(mmr >= TOTAL_STARS*MMR_PER_STAR) return 81; // 换算落入冠绝区间，星级不再有意义
+  var starIndex = Math.min(TOTAL_STARS-1, Math.floor(mmr/MMR_PER_STAR));
+  var medal = Math.floor(starIndex/STARS_PER_MEDAL)+1;
+  var star = (starIndex%STARS_PER_MEDAL)+1;
+  return medal*10+star;
+}
+
+function gapFlag(observedTier, claimedMMR){
+  var claimedTier = mmrToTier(claimedMMR);
+  if(observedTier==null || claimedTier==null) return {cls:'unknown', label:'无法比对'};
+  var medalDiff = Math.abs(Math.floor(observedTier/10) - Math.floor(claimedTier/10));
+  if(medalDiff===0) return {cls:'ok', label:'一致'};
+  if(medalDiff===1) return {cls:'warn', label:'相差1档'};
+  return {cls:'danger', label:'相差'+medalDiff+'档'};
+}
+
+function parseSteamInput(raw){
+  raw = (raw||'').trim();
+  var m = raw.match(/\/profiles\/(\d+)/);
+  if(m) raw = m[1];
+  if(/\/id\//.test(raw)) return {error:'不支持自定义短链接'};
+  var digits = raw.replace(/[^\d]/g,'');
+  if(!digits) return {error:'无有效数字ID'};
+  var num = BigInt(digits);
+  var OFFSET = 76561197960265728n;
+  var accountId = (num >= OFFSET) ? (num - OFFSET).toString() : digits;
+  return {accountId: accountId};
+}
+
+function esc(s){ return String(s==null?'':s).replace(/[&<>"']/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
+
+function render(){
+  var app = document.getElementById('app');
+  app.innerHTML = topbarHTML() + inputPanelHTML() + (state.players.length ? summaryPanelHTML() : '') +
+    '<div class="footer-note">数据来自 OpenDota 公开 API，仅统计选手把「比赛数据公开」的场次。查不到数据大概率是选手隐私设置为不公开，需要另外要求补充段位截图核实。差异提示仅供参考，最终判断请结合实际情况自行决定。</div>';
+  attachHandlers();
+}
+
+function topbarHTML(){
+  return '<div class="topbar"><div class="brand"><div class="badge">🔍</div><div><h1>GALA战力核实台</h1><div class="sub">组委会内部工具 · 批量核对报名选手的 OpenDota 数据</div></div></div></div>';
+}
+
+function inputPanelHTML(){
+  return '<div class="panel">' +
+    '<h2>批量导入选手名单</h2>' +
+    '<div class="hint">每行一位选手，格式：<span class="mono">昵称,SteamID64或好友码,历史最高MMR(选填),当前MMR(选填)</span>，例如：<span class="mono">森宝宝,76561198012345678,6500,6200</span>。只支持数字 ID / 好友码，不支持 steamcommunity.com/id/xxxx 这种自定义短链接（可以先粘贴完整资料链接，会自动提取数字部分；纯 /id/ 短链接的行会在解析时被跳过并提示）。</div>' +
+    '<textarea id="bulk-input" placeholder="森宝宝,76561198012345678,6500,6200&#10;老张,123456789,4200,3900&#10;...">'+esc(state.rawList)+'</textarea>' +
+    '<div class="actions-row">' +
+      '<button class="btn" id="parse-btn" '+(state.running?'disabled':'')+'>解析并开始批量查询</button>' +
+      (state.players.length ? '<button class="btn-ghost btn" id="export-btn">⬇ 导出汇总 CSV</button>' : '') +
+    '</div>' +
+    (state.parseError ? '<div class="status-msg error">'+esc(state.parseError)+'</div>' : '') +
+    (state.running ? progressHTML() : '') +
+  '</div>';
+}
+
+function progressHTML(){
+  var pct = state.progress.total ? Math.round(state.progress.done/state.progress.total*100) : 0;
+  return '<div class="progress-wrap">' +
+    '<div class="progress-track"><div class="progress-fill" style="width:'+pct+'%"></div></div>' +
+    '<div class="progress-label">正在查询 '+state.progress.done+' / '+state.progress.total+'（为避免触发接口限流，逐个请求，请耐心等待）</div>' +
+  '</div>';
+}
+
+function summaryPanelHTML(){
+  var rows = state.players.map(function(p, idx){
+    var mainRow, detailRow = '';
+    var statusPill = '<span class="status-pill">等待中</span>';
+    if(p.status==='loading') statusPill = '<span class="status-pill loading">查询中…</span>';
+    if(p.status==='error') statusPill = '<span class="status-pill error">失败</span>';
+    if(p.status==='notfound') statusPill = '<span class="status-pill error">无公开数据</span>';
+
+    if(p.status==='done'){
+      var r = p.result;
+      var official = decodeRank(r.rank_tier);
+      var observed = r.avgRankTier!=null ? Math.round(r.avgRankTier) : null;
+      var flagBasis = r.rank_tier!=null ? r.rank_tier : observed;
+      var flag = gapFlag(flagBasis, p.currentMMR);
+      var claimedCell = p.currentMMR!=null ?
+        (p.currentMMR + (p.peakMMR!=null ? ' <span style="color:var(--parchment-faint);font-size:10.5px;">(峰值'+p.peakMMR+')</span>' : '')) :
+        (p.peakMMR!=null ? '<span style="color:var(--parchment-faint);">仅峰值 '+p.peakMMR+'</span>' : '—');
+      mainRow = '<tr data-idx="'+idx+'" class="row-toggle">' +
+        '<td><span class="expand-arrow">'+(p.expanded?'▼':'▶')+'</span></td>' +
+        '<td class="name-cell">'+esc(p.nickname)+'</td>' +
+        '<td>'+(official||'<span style="color:var(--parchment-faint)">未公开</span>')+'</td>' +
+        '<td>'+claimedCell+'</td>' +
+        '<td>'+(observed!=null?decodeRank(observed):'—')+'</td>' +
+        '<td>'+r.winRate+'%</td>' +
+        '<td><span class="gap-flag '+flag.cls+'">'+flag.label+'</span></td>' +
+      '</tr>';
+      if(p.expanded){
+        detailRow = '<tr class="detail-row"><td colspan="7">' + detailHTML(p) + '</td></tr>';
+      }
+    } else if(p.status==='notfound'){
+      mainRow = '<tr><td></td><td class="name-cell">'+esc(p.nickname)+'</td><td colspan="5" style="color:var(--parchment-faint);">无公开比赛数据，建议要求补充段位截图</td></tr>';
+    } else if(p.status==='error'){
+      mainRow = '<tr><td></td><td class="name-cell">'+esc(p.nickname)+'</td><td colspan="5" style="color:#e8b3ba;">查询失败：'+esc(p.error||'')+'</td></tr>';
+    } else {
+      mainRow = '<tr><td></td><td class="name-cell">'+esc(p.nickname)+'</td><td colspan="5">'+statusPill+'</td></tr>';
+    }
+    return mainRow + detailRow;
+  }).join('');
+
+  return '<div class="panel">' +
+    '<h2>选手汇总（点击一行展开详情）</h2>' +
+    '<div class="hint">"差异提示"把选手填的当前 MMR 按通用换算表（约每星 154 分，非 Valve 官方精确数值）折算成段位，再跟官方段位（没有则用大厅场均段位）粗略比对，仅供参考。</div>' +
+    '<div class="table-wrap-outer" style="overflow-x:auto;">' +
+    '<table class="summary-table"><thead><tr><th></th><th>昵称</th><th>官方段位</th><th>自称MMR</th><th>大厅场均</th><th>胜率</th><th>差异</th></tr></thead><tbody>' + rows + '</tbody></table>' +
+    '</div>' +
+  '</div>';
+}
+
+function detailHTML(p){
+  var r = p.result;
+  var heroChips = r.topHeroes.map(function(h){
+    return '<div class="hero-chip"><b>'+h.count+'</b> '+esc(h.name)+'</div>';
+  }).join('');
+  var rows = r.matches.slice(0,50).map(function(m){
+    var win = (m.player_slot < 128) === m.radiant_win;
+    var d = new Date(m.start_time*1000);
+    var dateStr = (d.getMonth()+1)+'/'+d.getDate();
+    var kda = m.kills+'/'+m.deaths+'/'+m.assists;
+    var heroName = heroMap && heroMap[m.hero_id] ? heroMap[m.hero_id] : ('#'+m.hero_id);
+    var lobbyRank = m.average_rank!=null ? decodeRank(Math.round(m.average_rank)) : '—';
+    return '<tr><td>'+dateStr+'</td><td>'+esc(heroName)+'</td><td>'+kda+'</td><td class="'+(win?'win':'loss')+'">'+(win?'胜':'负')+'</td><td>'+esc(lobbyRank||'—')+'</td></tr>';
+  }).join('');
+
+  return '' +
+    '<div class="profile-head">' +
+      (r.avatar? '<img src="'+esc(r.avatar)+'" alt="">' : '') +
+      '<div>' +
+        '<div class="name">'+esc(r.personaname||p.nickname)+'</div>' +
+        '<div class="id mono">account_id: '+esc(r.accountId)+' · <a href="https://www.opendota.com/players/'+esc(r.accountId)+'" target="_blank" rel="noopener">在 OpenDota 查看 ↗</a></div>' +
+        (decodeRank(r.rank_tier) ? '<div class="rank-badge">🏅 '+decodeRank(r.rank_tier)+(r.leaderboard_rank?'（天梯 #'+r.leaderboard_rank+'）':'')+'</div>' : '') +
+        (p.currentMMR!=null || p.peakMMR!=null ? '<div style="font-size:12px;color:var(--parchment-dim);margin-top:6px;">自报：'+(p.currentMMR!=null?('当前 '+p.currentMMR+' 分'):'')+(p.peakMMR!=null?((p.currentMMR!=null?' · ':'')+'历史最高 '+p.peakMMR+' 分'):'')+'</div>' : '') +
+      '</div>' +
+    '</div>' +
+    '<div class="note-box">"大厅场均段位"是近 '+r.matches.length+' 场比赛所有玩家段位的平均值，用来大致反映实际匹配到的水平段，可能因数据不全存在偏差。</div>' +
+    '<div class="stat-grid">' +
+      '<div class="stat-card"><div class="num">'+r.wins+'-'+r.losses+'</div><div class="lbl">胜-负</div></div>' +
+      '<div class="stat-card"><div class="num">'+r.winRate+'%</div><div class="lbl">胜率</div></div>' +
+      '<div class="stat-card"><div class="num">'+r.avgK+'/'+r.avgD+'/'+r.avgA+'</div><div class="lbl">场均 KDA</div></div>' +
+      '<div class="stat-card"><div class="num">'+r.rankedCount+'/'+r.matches.length+'</div><div class="lbl">天梯排位场次</div></div>' +
+    '</div>' +
+    '<div class="hero-pool">'+(heroChips||'<span style="color:var(--parchment-faint);font-size:12px;">无数据</span>')+'</div>' +
+    '<div class="mini-wrap"><table class="mini-table"><thead><tr><th>日期</th><th>英雄</th><th>K/D/A</th><th>胜负</th><th>该场大厅段位</th></tr></thead><tbody>'+rows+'</tbody></table></div>';
+}
+
+async function ensureHeroMap(){
+  if(heroMap) return heroMap;
+  try{
+    var list = await fetch('https://api.opendota.com/api/heroes').then(function(r){return r.json();});
+    heroMap = {};
+    list.forEach(function(h){ heroMap[h.id] = h.localized_name; });
+  }catch(e){ heroMap = {}; }
+  return heroMap;
+}
+
+function sleep(ms){ return new Promise(function(res){ setTimeout(res, ms); }); }
+
+async function fetchWithRetry(url, retries){
+  retries = retries==null ? 2 : retries;
+  for(var i=0;i<=retries;i++){
+    var resp = await fetch(url);
+    if(resp.status===429){ await sleep(3000*(i+1)); continue; }
+    return resp;
+  }
+  return fetch(url);
+}
+
+async function fetchPlayerData(accountId){
+  var playerResp = await fetchWithRetry('https://api.opendota.com/api/players/'+accountId);
+  var player = await playerResp.json();
+  if(player && player.error){ return {notFound:true}; }
+
+  var matchesResp = await fetchWithRetry('https://api.opendota.com/api/players/'+accountId+'/matches?limit=50');
+  var matches = await matchesResp.json();
+  if(!Array.isArray(matches) || matches.length===0){ return {notFound:true}; }
+
+  var wins=0, losses=0, sumK=0, sumD=0, sumA=0, rankedCount=0, rankSum=0, rankN=0;
+  var heroCounts = {};
+  matches.forEach(function(m){
+    var win = (m.player_slot < 128) === m.radiant_win;
+    if(win) wins++; else losses++;
+    sumK += m.kills||0; sumD += m.deaths||0; sumA += m.assists||0;
+    if(m.lobby_type===7 || m.game_mode===22) rankedCount++;
+    if(m.average_rank!=null){ rankSum += m.average_rank; rankN++; }
+    var hn = (heroMap && heroMap[m.hero_id]) || ('#'+m.hero_id);
+    heroCounts[hn] = (heroCounts[hn]||0)+1;
+  });
+  var n = matches.length;
+  var topHeroes = Object.keys(heroCounts).map(function(k){return {name:k, count:heroCounts[k]};})
+    .sort(function(a,b){return b.count-a.count;}).slice(0,8);
+
+  return {
+    accountId: accountId,
+    personaname: player.profile ? player.profile.personaname : null,
+    avatar: player.profile ? player.profile.avatarmedium : null,
+    rank_tier: player.rank_tier,
+    leaderboard_rank: player.leaderboard_rank,
+    matches: matches,
+    wins: wins, losses: losses,
+    winRate: n? Math.round(wins/n*1000)/10 : 0,
+    avgK: n? Math.round(sumK/n*10)/10 : 0,
+    avgD: n? Math.round(sumD/n*10)/10 : 0,
+    avgA: n? Math.round(sumA/n*10)/10 : 0,
+    rankedCount: rankedCount,
+    avgRankTier: rankN ? (rankSum/rankN) : null,
+    topHeroes: topHeroes
+  };
+}
+
+function parseBulkList(raw){
+  var lines = raw.split('\n').map(function(l){return l.trim();}).filter(Boolean);
+  var players = [];
+  var skipped = [];
+  lines.forEach(function(line){
+    var parts = line.split(',').map(function(x){return x.trim();});
+    var nickname = parts[0], steamRaw = parts[1]||'';
+    var peakMMR = parts[2] ? parseInt(parts[2],10) : null;
+    var currentMMR = parts[3] ? parseInt(parts[3],10) : null;
+    if(peakMMR!=null && isNaN(peakMMR)) peakMMR = null;
+    if(currentMMR!=null && isNaN(currentMMR)) currentMMR = null;
+    if(!nickname || !steamRaw){ skipped.push(line); return; }
+    var parsed = parseSteamInput(steamRaw);
+    if(parsed.error){ skipped.push(line + '（' + parsed.error + '）'); return; }
+    players.push({ nickname:nickname, peakMMR:peakMMR, currentMMR:currentMMR, rawSteamInput:steamRaw, accountId:parsed.accountId, status:'pending', expanded:false });
+  });
+  return {players:players, skipped:skipped};
+}
+
+async function runBatch(){
+  state.running = true;
+  state.progress = {done:0, total:state.players.length};
+  render();
+
+  await ensureHeroMap();
+
+  for(var i=0;i<state.players.length;i++){
+    var p = state.players[i];
+    p.status = 'loading';
+    render();
+    try{
+      var result = await fetchPlayerData(p.accountId);
+      if(result.notFound){ p.status = 'notfound'; }
+      else { p.status = 'done'; p.result = result; }
+    }catch(e){
+      p.status = 'error'; p.error = e.message;
+    }
+    state.progress.done = i+1;
+    render();
+    if(i < state.players.length-1) await sleep(1500);
+  }
+
+  state.running = false;
+  render();
+}
+
+function exportCSV(){
+  var rows = [['昵称','SteamID输入','官方段位','自称历史最高MMR','自称当前MMR','大厅场均段位','胜率','差异']];
+  state.players.forEach(function(p){
+    if(p.status==='done'){
+      var r = p.result;
+      var official = decodeRank(r.rank_tier)||'';
+      var observed = r.avgRankTier!=null ? decodeRank(Math.round(r.avgRankTier)) : '';
+      var flagBasis = r.rank_tier!=null ? r.rank_tier : (r.avgRankTier!=null?Math.round(r.avgRankTier):null);
+      var flag = gapFlag(flagBasis, p.currentMMR);
+      rows.push([p.nickname, p.rawSteamInput, official, p.peakMMR||'', p.currentMMR||'', observed, r.winRate+'%', flag.label]);
+    } else {
+      rows.push([p.nickname, p.rawSteamInput, '', p.peakMMR||'', p.currentMMR||'', '', '', p.status==='notfound'?'无公开数据':(p.status==='error'?'查询失败':'未处理')]);
+    }
+  });
+  var csv = '﻿' + rows.map(function(r){
+    return r.map(function(cell){
+      var s = String(cell==null?'':cell);
+      if(/[",\n]/.test(s)) s = '"' + s.replace(/"/g,'""') + '"';
+      return s;
+    }).join(',');
+  }).join('\n');
+
+  if(!downloadsApi){
+    alert('当前环境不支持文件下载，请手动复制汇总数据（可以打开浏览器控制台执行 copy(csv) 之类的方式），或者截图保存。');
+    return;
+  }
+  downloadsApi.save({filename:'gala-rank-check-results.csv', data:csv}).catch(function(err){
+    if(err && err.code==='extension_not_enabled'){
+      downloadsApi.save({filename:'gala-rank-check-results.txt', data:csv}).catch(function(){});
+    }
+  });
+}
+
+function attachHandlers(){
+  var parseBtn = document.getElementById('parse-btn');
+  if(parseBtn) parseBtn.addEventListener('click', function(){
+    var raw = document.getElementById('bulk-input').value;
+    state.rawList = raw;
+    var parsed = parseBulkList(raw);
+    if(!parsed.players.length){
+      state.parseError = '没有解析出任何有效的选手行，请检查格式（昵称,SteamID,自称段位）。' + (parsed.skipped.length? ' 跳过的行：' + parsed.skipped.join('；') : '');
+      render();
+      return;
+    }
+    state.parseError = parsed.skipped.length ? ('已跳过 '+parsed.skipped.length+' 行无法识别的内容：' + parsed.skipped.join('；')) : null;
+    state.players = parsed.players;
+    render();
+    runBatch();
+  });
+
+  var exportBtn = document.getElementById('export-btn');
+  if(exportBtn) exportBtn.addEventListener('click', exportCSV);
+
+  document.querySelectorAll('.row-toggle').forEach(function(row){
+    row.addEventListener('click', function(){
+      var idx = +row.dataset.idx;
+      state.players[idx].expanded = !state.players[idx].expanded;
+      render();
+    });
+  });
+}
+
+render();
+})();
+</script>
+</body>
+</html>
