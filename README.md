@@ -1,5 +1,8 @@
 # Esports Draft Toolkit
 
+https://gala-draftlan-registration.netlify.app for sign up
+https://gala-draftlan-admin.netlify.app/ for monitoring
+
 A self-contained tooling suite built for **GALA Esports × DJHebei**'s Dota 2 / CS2 Draft LAN — a two-day, 8-team, in-person tournament where the top 8 registrants become team captains and draft their rosters live from a tiered candidate pool.
 
 Built to solve three concrete operational problems for running that event:
